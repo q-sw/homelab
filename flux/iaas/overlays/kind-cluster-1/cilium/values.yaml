@@ -1,0 +1,11 @@
+---
+cluster:
+  name: cluster-home-1
+  id: 1
+
+ipam:
+  operator:
+    clusterPoolIPv4PodCIDRList:
+      - 10.1.0.0/16
+
+k8sServiceHost: cluster-home-1-control-plane

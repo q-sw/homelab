@@ -1,0 +1,14 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: cilium
+  namespace: flux-system
+spec:
+  valuesFrom:
+    - kind: ConfigMap
+      name: cilium-values
+      valuesKey: 00_init-values.yaml
+    - kind: ConfigMap
+      name: cilium-values-cluster-1
+      valuesKey: values.yaml
