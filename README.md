@@ -1,6 +1,8 @@
-# Homelab Local - Infrastructure Kubernetes (Kind, Cilium, ExternalDNS, Gitea)
+# Homelab Local - Infrastructure Kubernetes (Kind, Cilium, ExternalDNS, FluxCD, Gitea)
 
-Ce dépôt contient la configuration Infrastructure as Code (IaC) et les définitions de services pour un environnement de démonstration / Homelab local basé sur **Kubernetes (Kind)**.
+Ce dépôt contient la configuration Infrastructure as Code (IaC) et les définitions
+de services pour un environnement de démonstration / Homelab local basé sur **Kubernetes (Kind)**
+et automatisé en **GitOps avec FluxCD**.
 
 ---
 
@@ -10,6 +12,10 @@ Ce dépôt contient la configuration Infrastructure as Code (IaC) et les défini
 flowchart TD
     subgraph Client ["Machine Hôte"]
         Host["Client Host<br/>DNS: 172.18.100.53"]
+    end
+
+    subgraph GitOps ["GitOps Engine"]
+        Flux["FluxCD Controller<br/>(GitSync & Reconcile)"]
     end
 
     subgraph DNS_Stack ["Namespace: external-dns"]
@@ -35,20 +41,25 @@ flowchart TD
     HTTPRoutes -->|"Trafic HTTP"| GiteaService
     HTTPRoutes -->|"Trafic HTTP"| HubbleService
     ExtDNS -->|"4. Synchro auto des enregistrements"| ETCD
+    Flux -->|"Gestion declarative GitOps"| DNS_Stack
+    Flux -->|"Gestion declarative GitOps"| Gateway_Stack
 ```
 
 ### Composants principaux
 
 * **Orchestration :** Kind (`cluster-home-1`)
+* **GitOps Engine :** [FluxCD](https://fluxcd.io/)
+  * Synchronisation et réconciliation automatique des composants d'infrastructure (`iaas`).
+  * Dépendances ordonnées entre `gateway-api`, `cilium` et `external-dns`.
 * **CNI & Ingress / Gateway API :** [Cilium](https://cilium.io/)
   * Mode CNI autonome avec kube-proxy remplacé par Cilium.
   * **L2 Announcements & IPAM LoadBalancer :** Plage IP assignée `172.18.100.0/24`.
-  * **Gateway API :** Controller Envoy gérant l'infrastucture d'Ingress via les CRD `Gateway` et `HTTPRoute`.
+  * **Gateway API :** Controller Envoy gérant l'infrastucture d'Ingress via `Gateway` et `HTTPRoute`.
   * **Hubble UI :** Observabilité réseau et flux de données.
 * **Gestion DNS Automatique :**
-  * **ExternalDNS :** Détecte les hôtes définis dans les `HTTPRoute` et enregistre dynamiquement les entrées A dans `etcd`.
+  * **ExternalDNS :** Détecte les hôtes dans les `HTTPRoute` et enregistre les entrées A dans `etcd`.
   * **etcd :** Base de données clé-valeur hébergeant les enregistrements DNS (`/skydns`).
-  * **CoreDNS :** Serveur DNS exposé sur `172.18.100.53` résolvant la zone `*.homelab.local` via le plugin `etcd`.
+  * **CoreDNS :** Serveur DNS exposé sur `172.18.100.53` résolvant `*.homelab.local` via `etcd`.
 * **Applications :**
   * **Gitea :** Service Forge Git accessible sur `http://git.homelab.local`.
   * **Hubble UI :** Interface d'observabilité accessible sur `http://hubble.homelab.local`.
@@ -59,9 +70,9 @@ flowchart TD
 
 * [Nix](https://nixos.org/) avec le support des Flakes activé (optionnel mais recommandé).
 * [Docker](https://www.docker.com/) en fonctionnement.
-* Commandes système : `make`, `kind`, `kubectl`, `helm`.
+* Commandes système : `make`, `kind`, `kubectl`, `helm`, `flux`.
 
-Pour charger directement l'environnement de développement complet (Tools: `kubectl`, `helm`, `cilium-cli`, `cfssl`, `terraform`, etc.) :
+Pour charger directement l'environnement de développement complet (Tools: `kubectl`, `helm`, `flux`, `cfssl`, etc.) :
 
 ```bash
 nix develop
@@ -79,39 +90,34 @@ Toutes les étapes d'installation et de gestion sont automatisées via le `Makef
 make create-cluster-1
 ```
 
-### 2. Installation de Cilium & Gateway API
+### 2. Déploiement du bootstrap GitOps (FluxCD)
 
-Installe Cilium avec les CRD Gateway API, active la gestion IPAM L2, et déploie le `Gateway` global ainsi que Hubble UI.
+Initialise le bootstrap de FluxCD pointant sur le dépôt Gitea local :
 
 ```bash
-make cilium-init-cluster-1
+make flux-bootstrap-cluster-1
 ```
 
-### 3. Installation de la pile DNS (ExternalDNS + CoreDNS + etcd)
+### 3. Inspection des ressources FluxCD
 
-Déploie `etcd`, `CoreDNS` (sur IP fixe LB `172.18.100.53`) et `ExternalDNS` dans le namespace `external-dns`.
-
-```bash
-make external-dns-setup-cluster-1
-```
-
-### 4. Déploiement de Gitea
-
-Déploie la chart Helm Gitea et configure le `HTTPRoute` pointant vers le service `gitea-http`.
+Consultez le guide de gestion et de pré-commit dans [docs/fluxcd_guide.md](docs/fluxcd_guide.md) :
 
 ```bash
-make gitea-init-cluster-1
+# Vérifier toutes les ressources gérées par FluxCD
+flux get all -A
+
+# Afficher l'arbre des ressources Cilium ou ExternalDNS
+flux tree kustomization cilium -n flux-system
+flux tree kustomization external-dns -n flux-system
 ```
 
 ---
 
 ## 🌐 Configuration du résolveur DNS hôte
 
-Pour pouvoir résoudre les domaines `*.homelab.local` directement depuis la machine hôte vers le serveur CoreDNS du cluster (`172.18.100.53`) :
+Pour pouvoir résoudre les domaines `*.homelab.local` directement depuis la machine hôte vers `172.18.100.53` :
 
 ### Via `systemd-resolved` (Linux Ubuntu / Debian)
-
-Ajoutez une configuration DNS spécifique à `homelab.local` :
 
 ```bash
 sudo resolvectl dns wlp2s0 172.18.100.53
@@ -135,12 +141,16 @@ curl -i http://git.homelab.local/
 ```text
 .
 ├── clusters_definition/     # Fichiers de configuration Kind
-├── init/
-│   ├── cilium/              # Manifestes et valeurs Helm Cilium & Gateway API
-│   ├── external-dns/        # Manifestes et valeurs Helm CoreDNS, ExternalDNS & etcd
-│   └── gitea/               # Valeurs Helm Gitea et HTTPRoute
+├── docs/                    # Guides et documentation (ex: docs/fluxcd_guide.md)
+├── flux/                    # Manifests et Kustomizations GitOps FluxCD
+│   ├── clusters/            # Points d'entrée des clusters (kind-cluster-1)
+│   ├── iaas/                # Manifests infrastructure (base et overlays)
+│   │   ├── base/            # Bases pour gateway-api, cilium, external-dns
+│   │   └── overlays/        # Overlays spécifiques (kind-cluster-1)
+│   └── paas/                # Manifests applicatifs (gitea)
+├── init/                    # Fichiers et manifests d'initialisation manuelle
 ├── mk/                      # Modules Makefile inclus (cilium.mk, external-dns.mk, gitea.mk)
-├── scripts/                 # Scripts d'initialisation (génération de certs TLS, etc.)
+├── scripts/                 # Scripts d'initialisation et utilitaires
 ├── flake.nix                # Environnement Nix reproducible
 └── makefile                 # Makefile principal
 ```
