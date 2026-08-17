@@ -1,0 +1,30 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: gitea
+  namespace: flux-system
+spec:
+  releaseName: gitea
+  targetNamespace: gitea
+  interval: 10m
+  timeout: 20m
+  install:
+    timeout: 20m
+    remediation:
+      retries: 3
+  upgrade:
+    timeout: 20m
+    remediation:
+      retries: 3
+  chart:
+    spec:
+      chart: gitea
+      version: "12.5.0"
+      sourceRef:
+        kind: HelmRepository
+        name: gitea
+        namespace: flux-system
+  valuesFrom:
+    - kind: ConfigMap
+      name: gitea-values
+      valuesKey: 00_gitea-init-values.yaml
