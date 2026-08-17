@@ -4,3 +4,8 @@
 
 # Generated certs
 init/cilium/certs/
+
+# Temporary / backups
+bak/
+TODO.md
+
