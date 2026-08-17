@@ -120,7 +120,7 @@ extraDeploy:
                     -d "{
                       \"name\": \"${REPO_NAME}\",
                       \"private\": true,
-                      \"auto_init\": true
+                      \"auto_init\": false
                     }"
               env:
                 - name: REPO_NAME
