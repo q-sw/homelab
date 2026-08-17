@@ -1,0 +1,23 @@
+include mk/cilium.mk
+include mk/external-dns.mk
+include mk/gitea.mk
+
+help:
+	@printf "Available targets:\n"
+	@grep -E '^[1-9a-zA-Z_-]+:.*?## .*$$|(^#--)' $(MAKEFILE_LIST) \
+		| awk 'BEGIN {FS = ":.*?## "}; {printf "\033[32m %-43s\033[0m %s\n", $$1, $$2}' \
+		| sed -e 's/\[32m #-- /[33m/'
+
+default: help
+
+#-- Cluster 1 tasks
+create-cluster-1: ## Create Kind Cluster 1
+	kind create cluster --config ./clusters_definition/kind-cluster-1.yaml
+
+delete-cluster-1: ## Delete Kind Cluster 1
+	kind delete clusters cluster-home-1
+
+
+##-- Tools
+sync-repo: ## Synchronise repo to Gitea
+	./scripts/sync-repo.sh
