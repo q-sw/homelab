@@ -2,6 +2,11 @@ include mk/cilium.mk
 include mk/external-dns.mk
 include mk/gitea.mk
 
+GITEA_URL=git.homelab.local
+GITEA_ACCOUNT=gitea_admin
+GITEA_PASSWORD=gitea_admin
+REPO_NAME=home-lab
+
 help:
 	@printf "Available targets:\n"
 	@grep -E '^[1-9a-zA-Z_-]+:.*?## .*$$|(^#--)' $(MAKEFILE_LIST) \
@@ -17,6 +22,17 @@ create-cluster-1: ## Create Kind Cluster 1
 delete-cluster-1: ## Delete Kind Cluster 1
 	kind delete clusters cluster-home-1
 
+##-- FluxCD
+
+flux-bootstrap-cluster-1: ##Bootstrap fluxCD on cluster 1
+	flux bootstrap git --url=http://${GITEA_URL}/${GITEA_ACCOUNT}/${REPO_NAME}.git \
+		--username=${GITEA_ACCOUNT} \
+		--password=${GITEA_PASSWORD} \
+		--token-auth=true \
+        --branch=main \
+        --path=flux/clusters/kind-cluster-1 \
+        --allow-insecure-http=true \
+        --context kind-cluster-home-1
 
 ##-- Tools
 sync-repo: ## Synchronise repo to Gitea
