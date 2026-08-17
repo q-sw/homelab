@@ -21,6 +21,8 @@ metadata:
   namespace: flux-system
 spec:
   interval: 10m
+  dependsOn:
+    - name: gateway-api
   sourceRef:
     kind: GitRepository
     name: flux-system
