@@ -9,6 +9,7 @@ spec:
   interval: 10m
   timeout: 20m
   install:
+    createNamespace: true
     timeout: 20m
     remediation:
       retries: 3
