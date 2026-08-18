@@ -26,13 +26,16 @@ flowchart TD
 
     subgraph Gateway_Stack ["Cilium Gateway API"]
         Gateway["Cilium Gateway Envoy<br/>IP LB: 172.18.100.1"]
-        HTTPRoutes["HTTPRoutes<br/>git / hubble / radar.homelab.local"]
+        HTTPRoutes["HTTPRoutes<br/>git / hubble / radar / grafana / prometheus / alertmanager"]
     end
 
     subgraph Apps ["Services Kubernetes"]
         GiteaService["gitea-http (port 3000)"]
         HubbleService["hubble-ui (port 80)"]
         RadarService["radar (port 9000)"]
+        GrafanaService["grafana (port 80)"]
+        PrometheusService["prometheus (port 9090)"]
+        AlertmanagerService["alertmanager (port 9093)"]
     end
 
     Host -->|"1. Requêtes DNS (*.homelab.local)"| CoreDNS
@@ -42,6 +45,9 @@ flowchart TD
     HTTPRoutes -->|"Trafic HTTP"| GiteaService
     HTTPRoutes -->|"Trafic HTTP"| HubbleService
     HTTPRoutes -->|"Trafic HTTP"| RadarService
+    HTTPRoutes -->|"Trafic HTTP"| GrafanaService
+    HTTPRoutes -->|"Trafic HTTP"| PrometheusService
+    HTTPRoutes -->|"Trafic HTTP"| AlertmanagerService
     ExtDNS -->|"4. Synchro auto des enregistrements"| ETCD
     Flux -->|"Gestion declarative GitOps"| DNS_Stack
     Flux -->|"Gestion declarative GitOps"| Gateway_Stack
@@ -52,7 +58,7 @@ flowchart TD
 * **Orchestration :** Kind (`cluster-home-1`)
 * **GitOps Engine :** [FluxCD](https://fluxcd.io/)
   * Synchronisation et réconciliation automatique des composants d'infrastructure (`iaas`) et PaaS.
-  * Dépendances ordonnées entre `gateway-api`, `cilium`, `external-dns`, `gitea` et `radar`.
+  * Dépendances ordonnées entre `gateway-api`, `cilium`, `external-dns`, `cert-manager`, `observability`, `gitea` et `radar`.
 * **CNI & Ingress / Gateway API :** [Cilium](https://cilium.io/)
   * Mode CNI autonome avec kube-proxy remplacé par Cilium.
   * **L2 Announcements & IPAM LoadBalancer :** Plage IP assignée `172.18.100.0/24`.
@@ -62,6 +68,16 @@ flowchart TD
   * **ExternalDNS :** Détecte les hôtes dans les `HTTPRoute` et enregistre les entrées A dans `etcd`.
   * **etcd :** Base de données clé-valeur hébergeant les enregistrements DNS (`/skydns`).
   * **CoreDNS :** Serveur DNS exposé sur `172.18.100.53` résolvant `*.homelab.local` via `etcd`.
+* **Gestion des Certificats :**
+  * **cert-manager :** Gestionnaire de certificats X.509 et CRDs associés.
+* **Stack d'Observabilité PaaS :**
+  * **Grafana :** Interface de visualisation (`http://grafana.homelab.local`).
+  * **Prometheus :** Collecte des métriques (`http://prometheus.homelab.local`).
+  * **Alertmanager :** Gestion des alertes (`http://alertmanager.homelab.local`).
+  * **Loki :** Centralisation et agrégation des journaux de conteneurs.
+  * **Tempo :** Distributeur de traces d'exécution OpenTelemetry.
+  * **Grafana Alloy :** Agent de collecte télémétrique (Metrics, Logs, OTLP Traces).
+  * **Metrics-Server :** Métriques de ressources système pour Kubernetes.
 * **Applications & Outillage :**
   * **Gitea :** Service Forge Git accessible sur `http://git.homelab.local`.
   * **Radar UI :** Interface d'observabilité visuelle FluxCD accessible sur `http://radar.homelab.local`.
@@ -110,9 +126,9 @@ carte des dépendances [docs/architecture_dependencies.md](docs/architecture_dep
 # Vérifier toutes les ressources gérées par FluxCD
 flux get all -A
 
-# Afficher l'arbre des ressources Cilium ou ExternalDNS
+# Afficher l'arbre des ressources Cilium, Observability ou ExternalDNS
 flux tree kustomization cilium -n flux-system
-flux tree kustomization external-dns -n flux-system
+flux tree kustomization observability -n flux-system
 ```
 
 ---
@@ -136,6 +152,7 @@ dig @172.18.100.53 git.homelab.local
 
 # Test d'accès HTTP
 curl -i http://git.homelab.local/
+curl -i http://grafana.homelab.local/
 ```
 
 ---
@@ -151,9 +168,10 @@ curl -i http://git.homelab.local/
 │   ├── iaas/                # Manifests infrastructure (base et overlays)
 │   │   ├── base/            # Bases pour gateway-api, cilium, external-dns
 │   │   └── overlays/        # Overlays spécifiques (kind-cluster-1)
-│   └── paas/                # Manifests applicatifs (gitea)
+│   └── paas/                # Manifests applicatifs et plateforme
+│       └── base/            # cert-manager, gitea, observability, radar
 ├── init/                    # Fichiers et manifests d'initialisation manuelle
-├── mk/                      # Modules Makefile inclus (cilium.mk, external-dns.mk, gitea.mk)
+├── mk/                      # Modules Makefile inclus (cilium, external-dns, gitea, etc.)
 ├── scripts/                 # Scripts d'initialisation et utilitaires
 ├── flake.nix                # Environnement Nix reproducible
 └── makefile                 # Makefile principal
