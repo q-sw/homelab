@@ -4,6 +4,7 @@ resources:
   - ns.yaml
   - helmRepository.yaml
   - prometheus/helmRelease.yaml
+  - prometheus/httpRoute.yaml
   - loki/helmRelease.yaml
   - tempo/helmRelease.yaml
   - alloy/helmRelease.yaml
