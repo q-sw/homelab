@@ -100,7 +100,8 @@ make flux-bootstrap-cluster-1
 
 ### 3. Inspection des ressources FluxCD
 
-Consultez le guide de gestion et de pré-commit dans [docs/fluxcd_guide.md](docs/fluxcd_guide.md) :
+Consultez le guide de gestion [docs/fluxcd_guide.md](docs/fluxcd_guide.md) ainsi que la
+carte des dépendances [docs/architecture_dependencies.md](docs/architecture_dependencies.md) :
 
 ```bash
 # Vérifier toutes les ressources gérées par FluxCD
