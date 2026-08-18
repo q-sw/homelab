@@ -67,6 +67,7 @@ prometheus:
         release: "none"
     enableFeatures:
       - otlp-write-receiver
+      - out-of-order-time-window
     enableRemoteWriteReceiver: true
     resources:
       requests:
