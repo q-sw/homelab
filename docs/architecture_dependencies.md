@@ -19,12 +19,14 @@ flowchart TD
     end
 
     subgraph Platform ["PaaS (Platform as a Service)"]
-        GITEA["4. gitea<br/>(Service Forge Git & HTTPRoute)"]
-        RADAR["5. radar<br/>(UI Visualisation FluxCD & HTTPRoute)"]
+        CERT_MGR["cert-manager<br/>(Certificat & CRDs cert-manager)"]
+        GITEA["gitea<br/>(Service Forge Git & HTTPRoute)"]
+        RADAR["radar<br/>(UI Visualisation FluxCD & HTTPRoute)"]
     end
 
     GW_API -->|"dependsOn"| CILIUM
     CILIUM -->|"dependsOn"| EXT_DNS
+    CILIUM -->|"dependsOn"| CERT_MGR
     EXT_DNS -->|"dependsOn"| GITEA
     EXT_DNS -->|"dependsOn"| RADAR
 ```
@@ -47,21 +49,28 @@ flowchart TD
 * **Raison :** Cilium active son contrôleur Gateway API natif et enregistre la `GatewayClass` ainsi que la `Gateway`
   globale (`global-gateway`). Il attribue l'IP LoadBalancer `172.18.100.1`.
 
-### Étape 3 : `external-dns` (Niveau 2)
+### Étape 3 : `cert-manager` (Niveau 2 - PaaS)
+
+* **Description :** Déploie l'opérateur `cert-manager` (v1.21.1) et les CRDs de gestion de certificats TLS.
+* **Dépendance :** `dependsOn: [{ name: cilium }]`
+* **Raison :** Requiert uniquement la présence du CNI Cilium pour la connectivité réseau des pods et peut démarrer
+  indépendamment de la pile DNS pour signer des certificats internes.
+
+### Étape 4 : `external-dns` (Niveau 2 - IaaS)
 
 * **Description :** Déploie le StatefulSet `etcd`, le serveur DNS `CoreDNS` et l'opérateur `ExternalDNS`.
 * **Dépendance :** `dependsOn: [{ name: cilium }]`
 * **Raison :** CoreDNS requiert une adresse IP LoadBalancer dédiée (`172.18.100.53`) fournie par Cilium IPAM L2.
   ExternalDNS écoute les événements `HTTPRoute` créés par l'infrastructure Gateway API.
 
-### Étape 4 : `gitea` (Niveau 3 - PaaS)
+### Étape 5 : `gitea` (Niveau 3 - PaaS)
 
 * **Description :** Déploie le service applicatif Gitea et sa ressource `HTTPRoute` (`git.homelab.local`).
 * **Dépendance :** `dependsOn: [{ name: external-dns }]`
 * **Raison :** Garantit que la pile DNS est fonctionnelle pour enregistrer immédiatement l'hôte `git.homelab.local`
   dans `etcd` au moment où la route est appliquée.
 
-### Étape 5 : `radar` (Niveau 3 - PaaS)
+### Étape 6 : `radar` (Niveau 3 - PaaS)
 
 * **Description :** Déploie l'interface visuelle Radar pour FluxCD et sa ressource `HTTPRoute` (`radar.homelab.local`).
 * **Dépendance :** `dependsOn: [{ name: external-dns }]`
