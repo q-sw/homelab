@@ -95,6 +95,12 @@ flowchart TD
 * **Raison :** Requiert que la stack DNS et Gateway API soient prêtes pour exposer la GUI Radar et enregistrer
   automatiquement le domaine `radar.homelab.local`.
 
+### Étape 8 : `homer` (Niveau 3 - PaaS)
+
+* **Description :** Déploie le tableau de bord unifié Homer et sa ressource `HTTPRoute` (`homer.homelab.local`).
+* **Dépendance :** `dependsOn: [{ name: external-dns }]`
+* **Raison :** Centralise tous les liens d'accès de la plateforme et requiert que le système DNS soit opérationnel.
+
 ---
 
 ## 3. 🌐 Flux de données et d'exécution au Runtime
