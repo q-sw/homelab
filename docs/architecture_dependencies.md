@@ -60,8 +60,9 @@ flowchart TD
 
 ### Étape 4 : `observability` (Niveau 2 - PaaS)
 
-* **Description :** Déploie la stack complète d'observabilité : Kube-Prometheus-Stack, Loki, Tempo, Grafana Alloy
-  et Kube Metrics-Server.
+* **Description :** Déploie la stack complète d'observabilité (Kube-Prometheus-Stack, Loki, Tempo, Grafana Alloy,
+  Metrics-Server) et expose les `HTTPRoute` pour `grafana.homelab.local`, `prometheus.homelab.local` et
+  `alertmanager.homelab.local`.
 * **Dépendance :** `dependsOn: [{ name: cilium }]`
 * **Raison :** Permet la collecte rapide des métriques système, des logs de conteneurs et des traces dès la mise en
   place du réseau CNI.
