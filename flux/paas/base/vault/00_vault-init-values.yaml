@@ -6,7 +6,6 @@ server:
     enabled: true
   dataStorage:
     storageClass: "standard"
-  affinity: ""
   ha:
     enabled: true
     replicas: 3
@@ -35,15 +34,10 @@ server:
   service:
     enabled: true
 
-  extraVolumes:
-    - name: autounseal-script
+  volumes:
+    - name: vault-autounseal-script
       configMap:
         name: vault-autounseal-script
-        defaultMode: 0755
-
-  extraVolumeMounts:
-    - name: autounseal-script
-      mountPath: /scripts
 
   extraContainers:
     - name: vault-autounseal
@@ -53,5 +47,5 @@ server:
           value: "http://127.0.0.1:8200"
       command: ["/bin/sh", "/scripts/autounseal.sh"]
       volumeMounts:
-        - name: autounseal-script
+        - name: vault-autounseal-script
           mountPath: /scripts
