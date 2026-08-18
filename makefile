@@ -34,6 +34,14 @@ flux-bootstrap-cluster-1: ##Bootstrap fluxCD on cluster 1
         --allow-insecure-http=true \
         --context kind-cluster-home-1
 
+flux-install-ui: ##Install FluxCD UI (radar)
+	helm repo add skyhook https://skyhook-io.github.io/helm-charts
+	helm repo update skyhook
+	helm upgrade --install radar skyhook/radar \
+		--namespace radar --create-namespace \
+		-f flux/paas/base/radar/00_radar-init-values.yaml \
+		--wait
+
 ##-- Tools
 sync-repo: ## Synchronise repo to Gitea
 	./scripts/sync-repo.sh
