@@ -67,6 +67,13 @@ flowchart TD
 * **Raison :** Permet la collecte rapide des métriques système, des logs de conteneurs et des traces dès la mise en
   place du réseau CNI.
 
+### Étape 4.1 : `vault` (Niveau 2 - PaaS)
+
+* **Description :** Déploie le cluster HashiCorp Vault en mode HA (Raft) avec auto-initialisation, auto-unseal via Sidecar
+  et expose l'interface `vault.homelab.local`.
+* **Dépendance :** `dependsOn: [{ name: cilium }]`
+* **Raison :** Fournit la gestion centralisée des secrets et la gestion des tokens de sécurité pour la plateforme.
+
 ### Étape 5 : `external-dns` (Niveau 2 - IaaS)
 
 * **Description :** Déploie le StatefulSet `etcd`, le serveur DNS `CoreDNS` et l'opérateur `ExternalDNS`.
