@@ -1,0 +1,61 @@
+---
+title: "HomeLab Dashboard"
+subtitle: "Internal Services"
+logo: "logo.png"
+
+header: true
+footer: "<p>Created with ❤️ for the HomeLab</p>"
+
+columns: "3"
+
+connectivity_test: true
+
+services:
+  - name: "Infrastructure & Security"
+    icon: "fas fa-network-wired"
+    items:
+      - name: "Gitea"
+        icon: "fab fa-git-alt"
+        subtitle: "Local Git Server"
+        tag: "git"
+        type: Gitea
+        url: "http://git.homelab.local"
+      - name: "Vault"
+        icon: "fas fa-key"
+        subtitle: "Secrets & Identity Management"
+        tag: "security"
+        url: "http://vault.homelab.local/ui/"
+      - name: "Radar"
+        icon: "fas fa-satellite-dish"
+        subtitle: "FluxCD GitOps Visualizer"
+        tag: "gitops"
+        url: "http://radar.homelab.local"
+
+  - name: "Observability"
+    icon: "fas fa-chart-line"
+    items:
+      - name: "Grafana"
+        icon: "fas fa-tachometer-alt"
+        subtitle: "Metrics & Logs Dashboards"
+        url: "http://grafana.homelab.local"
+      - name: "Prometheus"
+        type: Prometheus
+        icon: "fas fa-fire"
+        subtitle: "Metrics Collection"
+        url: "http://prometheus.homelab.local"
+      - name: "Alertmanager"
+        icon: "fas fa-bell"
+        subtitle: "Alerting Engine"
+        url: "http://alertmanager.homelab.local"
+      - name: "Hubble"
+        icon: "fas fa-project-diagram"
+        subtitle: "Network Observability"
+        url: "http://hubble.homelab.local"
+
+  - name: "Portal"
+    icon: "fas fa-home"
+    items:
+      - name: "Homer"
+        icon: "fas fa-columns"
+        subtitle: "This Dashboard"
+        url: "http://homer.homelab.local"
