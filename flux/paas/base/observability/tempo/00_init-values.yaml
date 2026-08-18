@@ -1,0 +1,41 @@
+---
+tempo:
+  retention: 24h
+  multitenancy_enabled: false
+
+  # Configuration pour le mode Standalone avec ring
+  ingester:
+    lifecycler:
+      ring:
+        kvstore:
+          store: memberlist
+        replication_factor: 1
+
+  # Activation du Metrics Generator pour supporter TraceQL rate()
+  metricsGenerator:
+    enabled: true
+    config:
+      storage:
+        remote_write:
+          - url: "http://prometheus-kube-prometheus-prometheus.observability.svc.cluster.local:9090/api/v1/write"
+            send_exemplars: true
+
+  querier: {}
+
+  storage:
+    trace:
+      backend: local
+      local:
+        path: /var/tempo/traces
+      wal:
+        path: /var/tempo/wal
+
+  memberlist:
+    enabled: true
+
+persistence:
+  enabled: true
+  size: 10Gi
+
+search:
+  enabled: true

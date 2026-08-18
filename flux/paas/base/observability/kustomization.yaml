@@ -1,0 +1,41 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - helmRepository.yaml
+  - prometheus/helmRelease.yaml
+  - loki/helmRelease.yaml
+  - tempo/helmRelease.yaml
+  - alloy/helmRelease.yaml
+  - kube-metrics-server/helmRelease.yaml
+
+configMapGenerator:
+  - name: prometheus-values
+    namespace: flux-system
+    files:
+      - prometheus/00_init-values.yaml
+    options:
+      disableNameSuffixHash: true
+  - name: loki-values
+    namespace: flux-system
+    files:
+      - loki/00_init-values.yaml
+    options:
+      disableNameSuffixHash: true
+  - name: tempo-values
+    namespace: flux-system
+    files:
+      - tempo/00_init-values.yaml
+    options:
+      disableNameSuffixHash: true
+  - name: alloy-values
+    namespace: flux-system
+    files:
+      - alloy/00_init-values.yaml
+    options:
+      disableNameSuffixHash: true
+  - name: metrics-server-values
+    namespace: flux-system
+    files:
+      - kube-metrics-server/00_init-values.yaml
+    options:
+      disableNameSuffixHash: true

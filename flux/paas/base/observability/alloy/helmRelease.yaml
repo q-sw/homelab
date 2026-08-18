@@ -1,0 +1,30 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: alloy
+  namespace: flux-system
+spec:
+  releaseName: alloy
+  targetNamespace: observability
+  interval: 10m
+  timeout: 20m
+  install:
+    timeout: 20m
+    remediation:
+      retries: 3
+  upgrade:
+    timeout: 20m
+    remediation:
+      retries: 3
+  chart:
+    spec:
+      chart: alloy
+      version: "1.8.0"
+      sourceRef:
+        kind: HelmRepository
+        name: grafana-labs
+        namespace: flux-system
+  valuesFrom:
+    - kind: ConfigMap
+      name: alloy-values
+      valuesKey: 00_init-values.yaml

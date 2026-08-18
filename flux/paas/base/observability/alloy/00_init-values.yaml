@@ -1,0 +1,107 @@
+---
+configReloader:
+  enabled: true
+alloy:
+  configMap:
+    content: |
+      logging {
+        level  = "info"
+        format = "logfmt"
+      }
+
+      // --- LOGS ---
+      discovery.kubernetes "pods" {
+        role = "pod"
+      }
+
+      discovery.relabel "pod_logs" {
+        targets = discovery.kubernetes.pods.targets
+        rule {
+          source_labels = ["__meta_kubernetes_namespace"]
+          target_label  = "namespace"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_name"]
+          target_label  = "pod"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_container_name"]
+          target_label  = "container"
+        }
+      }
+
+      loki.source.kubernetes "pod_logs" {
+        targets    = discovery.relabel.pod_logs.output
+        forward_to = [loki.write.local.receiver]
+      }
+
+      loki.write "local" {
+        endpoint {
+          url = "http://loki-gateway.observability.svc/loki/api/v1/push"
+        }
+      }
+
+      // --- METRICS ---
+      prometheus.remote_write "local" {
+        endpoint {
+          url = "http://prometheus-kube-prometheus-prometheus.observability.svc:9090/api/v1/write"
+        }
+      }
+
+      prometheus.exporter.unix "local" { }
+
+      prometheus.scrape "unix" {
+        targets    = prometheus.exporter.unix.local.targets
+        forward_to = [prometheus.remote_write.local.receiver]
+      }
+      // --- KUBERNETES METRICS (Via ServiceMonitors & PodMonitors) ---
+      prometheus.operator.servicemonitors "default" {
+        forward_to = [prometheus.remote_write.local.receiver]
+      }
+
+      prometheus.operator.podmonitors "default" {
+        forward_to = [prometheus.remote_write.local.receiver]
+      }
+
+      // --- OPENTELEMETRY (Replacement for OTel Collector) ---
+      otelcol.receiver.otlp "default" {
+        grpc {
+          endpoint = "0.0.0.0:4317"
+        }
+        http {
+          endpoint = "0.0.0.0:4318"
+        }
+        output {
+          metrics = [otelcol.processor.batch.default.input]
+          logs    = [otelcol.processor.batch.default.input]
+          traces  = [otelcol.processor.batch.default.input]
+        }
+      }
+
+      otelcol.processor.batch "default" {
+        output {
+          metrics = [otelcol.exporter.prometheus.local.input]
+          logs    = [otelcol.exporter.loki.local.input]
+          traces  = [otelcol.exporter.otlp.tempo.input]
+        }
+      }
+
+      otelcol.exporter.prometheus "local" {
+        forward_to = [prometheus.remote_write.local.receiver]
+      }
+
+      otelcol.exporter.loki "local" {
+        forward_to = [loki.write.local.receiver]
+      }
+
+      otelcol.exporter.otlp "tempo" {
+        client {
+          endpoint = "tempo.observability.svc:4317"
+          tls {
+            insecure = true
+          }
+        }
+      }
+
+controller:
+  type: daemonset

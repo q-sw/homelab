@@ -1,0 +1,104 @@
+---
+alertmanager:
+  alertmanagerSpec:
+    replicas: 1
+    resources:
+      requests:
+        cpu: 50m
+        memory: 50Mi
+      limits:
+        cpu: 200m
+        memory: 100Mi
+
+grafana:
+  replicas: 1
+  grafana.ini:
+    server:
+      root_url: http://grafana.homelab.local
+  resources:
+    requests:
+      cpu: 100m
+      memory: 100Mi
+    limits:
+      cpu: 300m
+      memory: 256Mi
+  additionalDataSources:
+    - name: Loki
+      type: loki
+      access: proxy
+      url: http://loki-gateway.observability.svc.cluster.local
+      jsonData:
+        maxLines: 1000
+    - name: Tempo
+      type: tempo
+      access: proxy
+      url: http://tempo.observability.svc.cluster.local:3200
+      jsonData:
+        httpMethod: GET
+        tracesToLogs:
+          datasourceUid: "loki"
+          filterByTraceId: true
+          mapTagNamesEnabled: true
+        tracesToMetrics:
+          datasourceUid: "prometheus"
+          tags:
+            - key: "service.name"
+              value: "service"
+          queries:
+            - name: "Sample Query"
+              query: "sum(rate(traces_span_metrics_latency_bucket{service_name=\"$${__tags}\"\
+                }[5m]))"
+  service:
+    type: ClusterIP
+
+prometheus:
+  prometheusSpec:
+    replicas: 1
+    retention: 5d
+    outOfOrderTimeWindow: 30m
+    serviceMonitorSelectorNilUsesHelmValues: true
+    serviceMonitorSelector:
+      matchLabels:
+        release: "none"
+    podMonitorSelectorNilUsesHelmValues: true
+    podMonitorSelector:
+      matchLabels:
+        release: "none"
+    enableFeatures:
+      - otlp-write-receiver
+    enableRemoteWriteReceiver: true
+    resources:
+      requests:
+        cpu: 200m
+        memory: 512Mi
+      limits:
+        cpu: 1
+        memory: 1Gi
+
+nodeExporter:
+  enabled: true
+kubeStateMetrics:
+  enabled: true
+
+kubernetesServiceMonitors:
+  enabled: true
+
+kubeApiServer:
+  enabled: true
+kubelet:
+  enabled: true
+kubeControllerManager:
+  enabled: true
+kubeScheduler:
+  enabled: true
+kubeProxy:
+  enabled: true
+kubeEtcd:
+  enabled: true
+coreDns:
+  enabled: true
+kubeDns:
+  enabled: true
+
+defaultRules:
+  create: true
