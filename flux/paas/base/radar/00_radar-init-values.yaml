@@ -1,0 +1,7 @@
+httpRoute:
+  enabled: true
+  parentRefs:
+    - name: global-gateway
+      namespace: kube-system
+  hostnames:
+    - "radar.homelab.local"
