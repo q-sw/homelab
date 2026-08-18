@@ -26,12 +26,13 @@ flowchart TD
 
     subgraph Gateway_Stack ["Cilium Gateway API"]
         Gateway["Cilium Gateway Envoy<br/>IP LB: 172.18.100.1"]
-        HTTPRoutes["HTTPRoutes<br/>git.homelab.local / hubble.homelab.local"]
+        HTTPRoutes["HTTPRoutes<br/>git / hubble / radar.homelab.local"]
     end
 
     subgraph Apps ["Services Kubernetes"]
         GiteaService["gitea-http (port 3000)"]
         HubbleService["hubble-ui (port 80)"]
+        RadarService["radar (port 9000)"]
     end
 
     Host -->|"1. Requêtes DNS (*.homelab.local)"| CoreDNS
@@ -40,6 +41,7 @@ flowchart TD
     Gateway -->|"Routing Hostname"| HTTPRoutes
     HTTPRoutes -->|"Trafic HTTP"| GiteaService
     HTTPRoutes -->|"Trafic HTTP"| HubbleService
+    HTTPRoutes -->|"Trafic HTTP"| RadarService
     ExtDNS -->|"4. Synchro auto des enregistrements"| ETCD
     Flux -->|"Gestion declarative GitOps"| DNS_Stack
     Flux -->|"Gestion declarative GitOps"| Gateway_Stack
@@ -49,20 +51,21 @@ flowchart TD
 
 * **Orchestration :** Kind (`cluster-home-1`)
 * **GitOps Engine :** [FluxCD](https://fluxcd.io/)
-  * Synchronisation et réconciliation automatique des composants d'infrastructure (`iaas`).
-  * Dépendances ordonnées entre `gateway-api`, `cilium` et `external-dns`.
+  * Synchronisation et réconciliation automatique des composants d'infrastructure (`iaas`) et PaaS.
+  * Dépendances ordonnées entre `gateway-api`, `cilium`, `external-dns`, `gitea` et `radar`.
 * **CNI & Ingress / Gateway API :** [Cilium](https://cilium.io/)
   * Mode CNI autonome avec kube-proxy remplacé par Cilium.
   * **L2 Announcements & IPAM LoadBalancer :** Plage IP assignée `172.18.100.0/24`.
   * **Gateway API :** Controller Envoy gérant l'infrastucture d'Ingress via `Gateway` et `HTTPRoute`.
-  * **Hubble UI :** Observabilité réseau et flux de données.
+  * **Hubble UI :** Observabilité réseau et flux de données (`http://hubble.homelab.local`).
 * **Gestion DNS Automatique :**
   * **ExternalDNS :** Détecte les hôtes dans les `HTTPRoute` et enregistre les entrées A dans `etcd`.
   * **etcd :** Base de données clé-valeur hébergeant les enregistrements DNS (`/skydns`).
   * **CoreDNS :** Serveur DNS exposé sur `172.18.100.53` résolvant `*.homelab.local` via `etcd`.
-* **Applications :**
+* **Applications & Outillage :**
   * **Gitea :** Service Forge Git accessible sur `http://git.homelab.local`.
-  * **Hubble UI :** Interface d'observabilité accessible sur `http://hubble.homelab.local`.
+  * **Radar UI :** Interface d'observabilité visuelle FluxCD accessible sur `http://radar.homelab.local`.
+  * **Hubble UI :** Interface d'observabilité réseau accessible sur `http://hubble.homelab.local`.
 
 ---
 

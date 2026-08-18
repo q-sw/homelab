@@ -57,6 +57,7 @@ flux get all -A
 # Arborescence complète de tous les objets déclinés par une Kustomization
 flux tree kustomization cilium -n flux-system
 flux tree kustomization gateway-api -n flux-system
+flux tree kustomization radar -n flux-system
 flux tree kustomization flux-system -n flux-system
 
 # Statut détaillé par type de ressource

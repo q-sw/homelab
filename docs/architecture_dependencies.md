@@ -20,11 +20,13 @@ flowchart TD
 
     subgraph Platform ["PaaS (Platform as a Service)"]
         GITEA["4. gitea<br/>(Service Forge Git & HTTPRoute)"]
+        RADAR["5. radar<br/>(UI Visualisation FluxCD & HTTPRoute)"]
     end
 
     GW_API -->|"dependsOn"| CILIUM
     CILIUM -->|"dependsOn"| EXT_DNS
     EXT_DNS -->|"dependsOn"| GITEA
+    EXT_DNS -->|"dependsOn"| RADAR
 ```
 
 ---
@@ -59,6 +61,13 @@ flowchart TD
 * **Raison :** Garantit que la pile DNS est fonctionnelle pour enregistrer immédiatement l'hôte `git.homelab.local`
   dans `etcd` au moment où la route est appliquée.
 
+### Étape 5 : `radar` (Niveau 3 - PaaS)
+
+* **Description :** Déploie l'interface visuelle Radar pour FluxCD et sa ressource `HTTPRoute` (`radar.homelab.local`).
+* **Dépendance :** `dependsOn: [{ name: external-dns }]`
+* **Raison :** Requiert que la stack DNS et Gateway API soient prêtes pour exposer la GUI Radar et enregistrer
+  automatiquement le domaine `radar.homelab.local`.
+
 ---
 
 ## 3. 🌐 Flux de données et d'exécution au Runtime
@@ -70,14 +79,15 @@ sequenceDiagram
     participant CoreDNS as CoreDNS (172.18.100.53)
     participant ETCD as etcd
     participant Envoy as Cilium Gateway (172.18.100.1)
-    participant Gitea as Service Gitea (Port 3000)
+    participant Gitea as Service Gitea (git.homelab.local)
+    participant Radar as Service Radar (radar.homelab.local)
 
-    Client->>CoreDNS: Resolution DNS: git.homelab.local
+    Client->>CoreDNS: Resolution DNS: radar.homelab.local
     CoreDNS->>ETCD: Requete plugin etcd (/skydns)
     ETCD-->>CoreDNS: Retourne IP A: 172.18.100.1
     CoreDNS-->>Client: Reponse DNS: 172.18.100.1
-    Client->>Envoy: Requete HTTP GET http://git.homelab.local
-    Envoy->>Gitea: Routing HTTPRoute vers gitea-http:3000
-    Gitea-->>Envoy: Reponse HTTP 200 OK / 303 Redirect
+    Client->>Envoy: Requete HTTP GET http://radar.homelab.local
+    Envoy->>Radar: Routing HTTPRoute vers radar:9000
+    Radar-->>Envoy: Reponse HTTP 200 OK (UI Radar)
     Envoy-->>Client: Reponse finale HTTP
 ```
