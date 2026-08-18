@@ -14,3 +14,9 @@ configMapGenerator:
       - 00_vault-init-values.yaml
     options:
       disableNameSuffixHash: true
+  - name: vault-autounseal-script
+    namespace: vault
+    files:
+      - scripts/autounseal.sh
+    options:
+      disableNameSuffixHash: true
