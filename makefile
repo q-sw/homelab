@@ -3,6 +3,7 @@ include mk/external-dns.mk
 include mk/gitea.mk
 include mk/cert-manager.mk
 include mk/observability.mk
+include mk/vault.mk
 
 GITEA_URL=git.homelab.local
 GITEA_ACCOUNT=gitea_admin
