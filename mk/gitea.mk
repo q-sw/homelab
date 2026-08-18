@@ -1,17 +1,21 @@
- #-- Manage Gitea tasks
 GITEA_HELM_VERSION=12.5.0
 
+.PHONY: gitea-helm-repo gitea-init
+
 gitea-helm-repo: ## Add Gitea helm repository
-	helm repo add gitea-charts https://dl.gitea.com/charts/ &&\
-  helm repo update
+	helm repo add gitea-charts https://dl.gitea.com/charts/ && \
+	helm repo update
 
 #-- Init Gitea
-gitea-init-cluster-1: ## Init Gitea on Cluster1
+gitea-init: ## Init Gitea on Cluster (Usage: make gitea-init CLUSTER=1)
 	helm upgrade --install gitea gitea-charts/gitea \
 		--namespace gitea \
 		--create-namespace \
 		--version ${GITEA_HELM_VERSION} \
 		-f init/gitea/00_gitea-init-values.yaml \
-		--kube-context kind-cluster-home-1 \
+		--kube-context $(KUBECONTEXT) \
 		--wait && \
-		kubectl apply -f init/gitea/httpRoute.yaml --context kind-cluster-home-1
+	kubectl apply -f init/gitea/httpRoute.yaml --context $(KUBECONTEXT)
+
+gitea-init-%: ## Init Gitea by Cluster ID (Shorthand: make gitea-init-1)
+	$(MAKE) gitea-init CLUSTER=$*
