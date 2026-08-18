@@ -1,0 +1,16 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ns.yaml
+  - rbac.yaml
+  - helmRepository.yaml
+  - helmRelease.yaml
+  - httpRoute.yaml
+
+configMapGenerator:
+  - name: vault-values
+    namespace: flux-system
+    files:
+      - 00_vault-init-values.yaml
+    options:
+      disableNameSuffixHash: true
