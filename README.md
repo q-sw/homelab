@@ -1,4 +1,4 @@
-# Homelab Local - Infrastructure Kubernetes (Kind, Cilium, ExternalDNS, FluxCD, Gitea)
+# Homelab Local - Infrastructure Kubernetes (Kind, Cilium, ExternalDNS, FluxCD, Gitea, Vault)
 
 Ce dépôt contient la configuration Infrastructure as Code (IaC) et les définitions
 de services pour un environnement de démonstration / Homelab local basé sur **Kubernetes (Kind)**
@@ -26,7 +26,7 @@ flowchart TD
 
     subgraph Gateway_Stack ["Cilium Gateway API"]
         Gateway["Cilium Gateway Envoy<br/>IP LB: 172.18.100.1"]
-        HTTPRoutes["HTTPRoutes<br/>git / hubble / radar / grafana / prometheus / alertmanager"]
+        HTTPRoutes["HTTPRoutes<br/>git / hubble / radar / grafana / prometheus / alertmanager / vault"]
     end
 
     subgraph Apps ["Services Kubernetes"]
@@ -36,6 +36,7 @@ flowchart TD
         GrafanaService["grafana (port 80)"]
         PrometheusService["prometheus (port 9090)"]
         AlertmanagerService["alertmanager (port 9093)"]
+        VaultService["vault (port 8200)"]
     end
 
     Host -->|"1. Requêtes DNS (*.homelab.local)"| CoreDNS
@@ -48,6 +49,7 @@ flowchart TD
     HTTPRoutes -->|"Trafic HTTP"| GrafanaService
     HTTPRoutes -->|"Trafic HTTP"| PrometheusService
     HTTPRoutes -->|"Trafic HTTP"| AlertmanagerService
+    HTTPRoutes -->|"Trafic HTTP"| VaultService
     ExtDNS -->|"4. Synchro auto des enregistrements"| ETCD
     Flux -->|"Gestion declarative GitOps"| DNS_Stack
     Flux -->|"Gestion declarative GitOps"| Gateway_Stack
@@ -58,7 +60,8 @@ flowchart TD
 * **Orchestration :** Kind (`cluster-home-1`)
 * **GitOps Engine :** [FluxCD](https://fluxcd.io/)
   * Synchronisation et réconciliation automatique des composants d'infrastructure (`iaas`) et PaaS.
-  * Dépendances ordonnées entre `gateway-api`, `cilium`, `external-dns`, `cert-manager`, `observability`, `gitea` et `radar`.
+  * Dépendances ordonnées entre `gateway-api`, `cilium`, `external-dns`, `cert-manager`, `observability`,
+    `vault`, `gitea` et `radar`.
 * **CNI & Ingress / Gateway API :** [Cilium](https://cilium.io/)
   * Mode CNI autonome avec kube-proxy remplacé par Cilium.
   * **L2 Announcements & IPAM LoadBalancer :** Plage IP assignée `172.18.100.0/24`.
@@ -70,6 +73,9 @@ flowchart TD
   * **CoreDNS :** Serveur DNS exposé sur `172.18.100.53` résolvant `*.homelab.local` via `etcd`.
 * **Gestion des Certificats :**
   * **cert-manager :** Gestionnaire de certificats X.509 et CRDs associés.
+* **Gestion des Secrets & Sécurité :**
+  * **HashiCorp Vault :** Cluster HA (Raft) avec auto-initialisation, auto-unseal via sidecar
+    (`/scripts/autounseal.sh`) et interface web (`http://vault.homelab.local`).
 * **Stack d'Observabilité PaaS :**
   * **Grafana :** Interface de visualisation (`http://grafana.homelab.local`).
   * **Prometheus :** Collecte des métriques (`http://prometheus.homelab.local`).
@@ -126,8 +132,9 @@ carte des dépendances [docs/architecture_dependencies.md](docs/architecture_dep
 # Vérifier toutes les ressources gérées par FluxCD
 flux get all -A
 
-# Afficher l'arbre des ressources Cilium, Observability ou ExternalDNS
+# Afficher l'arbre des ressources Cilium, Vault ou Observability
 flux tree kustomization cilium -n flux-system
+flux tree kustomization vault -n flux-system
 flux tree kustomization observability -n flux-system
 ```
 
@@ -153,6 +160,7 @@ dig @172.18.100.53 git.homelab.local
 # Test d'accès HTTP
 curl -i http://git.homelab.local/
 curl -i http://grafana.homelab.local/
+curl -i http://vault.homelab.local/ui/
 ```
 
 ---
@@ -169,9 +177,9 @@ curl -i http://grafana.homelab.local/
 │   │   ├── base/            # Bases pour gateway-api, cilium, external-dns
 │   │   └── overlays/        # Overlays spécifiques (kind-cluster-1)
 │   └── paas/                # Manifests applicatifs et plateforme
-│       └── base/            # cert-manager, gitea, observability, radar
+│       └── base/            # cert-manager, gitea, observability, radar, vault
 ├── init/                    # Fichiers et manifests d'initialisation manuelle
-├── mk/                      # Modules Makefile inclus (cilium, external-dns, gitea, etc.)
+├── mk/                      # Modules Makefile inclus (cilium, external-dns, vault, etc.)
 ├── scripts/                 # Scripts d'initialisation et utilitaires
 ├── flake.nix                # Environnement Nix reproducible
 └── makefile                 # Makefile principal
