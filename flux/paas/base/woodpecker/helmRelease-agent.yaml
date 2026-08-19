@@ -1,0 +1,33 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: woodpecker-agent
+  namespace: flux-system
+spec:
+  releaseName: woodpecker-agent
+  targetNamespace: woodpecker
+  interval: 10m
+  timeout: 20m
+  dependsOn:
+    - name: woodpecker-server
+  install:
+    createNamespace: true
+    timeout: 20m
+    remediation:
+      retries: 3
+  upgrade:
+    timeout: 20m
+    remediation:
+      retries: 3
+  chart:
+    spec:
+      chart: woodpecker
+      version: "3.7.1"
+      sourceRef:
+        kind: HelmRepository
+        name: woodpecker
+        namespace: flux-system
+  valuesFrom:
+    - kind: ConfigMap
+      name: woodpecker-agent-values
+      valuesKey: 00_woodpecker-agent-init-values.yaml

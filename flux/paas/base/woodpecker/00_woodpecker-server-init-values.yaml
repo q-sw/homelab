@@ -1,0 +1,18 @@
+---
+server:
+  enabled: true
+  env:
+    WOODPECKER_HOST: "http://woodpecker.homelab.local"
+    WOODPECKER_ADMIN: "gitea_admin"
+    WOODPECKER_GITEA: "true"
+    WOODPECKER_GITEA_URL: "http://git.homelab.local"
+    WOODPECKER_GITEA_CLIENT: "placeholder-gitea-client-id"
+    WOODPECKER_GITEA_SECRET: "placeholder-gitea-client-secret"
+  createAgentSecret: true
+  prometheus:
+    podmonitor:
+      enabled: true
+      additionalLabels:
+        release: prometheus
+agent:
+  enabled: false

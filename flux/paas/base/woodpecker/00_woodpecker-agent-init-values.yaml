@@ -1,0 +1,15 @@
+---
+server:
+  enabled: false
+agent:
+  enabled: true
+  replicaCount: 2
+  env:
+    WOODPECKER_SERVER: "woodpecker-server:9000"
+    WOODPECKER_BACKEND: "kubernetes"
+    WOODPECKER_BACKEND_K8S_NAMESPACE: "woodpecker"
+    WOODPECKER_CONNECT_RETRY_COUNT: "5"
+  mapAgentSecret: true
+  persistence:
+    enabled: true
+    size: 1Gi
