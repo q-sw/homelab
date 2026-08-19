@@ -1,0 +1,16 @@
+pipeline:
+  build-docs-image:
+    image: plugins/docker
+    settings:
+      registry: git.homelab.local
+      repo: gitea_admin/homelab-docs
+      tags:
+        - latest
+        - ${CI_COMMIT_SHA:0:8}
+      insecure: true
+      username: gitea_admin
+      password:
+        from_secret: gitea_password
+    when:
+      event: push
+      branch: main
