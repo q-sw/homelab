@@ -1,0 +1,29 @@
+clustermesh:
+  useAPIServer: true
+  config:
+    enabled: true
+    domain: clustermesh.internal
+    clusters:
+      cluster-home-1:
+        address: cm-c1.homelab.local
+        port: 32379
+      cluster-home-2:
+        address: cm-c2.homelab.local
+        port: 32379
+  apiserver:
+    kvstoremesh:
+      enable: true
+    replicas: 1
+    service:
+      nodePort: 32379
+    tls:
+      authMode: cluster
+      auto:
+        method: cronJob
+      server:
+        extraDnsNames:
+          - "*.homelab.local"
+  mcsapi:
+    enabled: false
+    corednsAutoConfigure:
+      enabled: true
