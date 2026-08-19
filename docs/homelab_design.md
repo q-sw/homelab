@@ -58,6 +58,7 @@ flowchart TD
     subgraph L1 ["Couche 1 : Réseau & CNI (IaaS)"]
         Cilium["Cilium CNI (Kube-proxy replacement)<br/>IPAM L2 Announcements (172.18.100.0/24)"]
         GatewayAPI["Cilium Envoy Gateway API<br/>IP LB: 172.18.100.1"]
+        Reloader["Stakater Reloader<br/>(Auto-Reload ConfigMap/Secrets)"]
     end
 
     subgraph L0 ["Couche 0 : Socle & Orchestration"]
@@ -180,6 +181,7 @@ FluxCD gère l'ordre strict de déploiement via le graphe `dependsOn` :
 graph TD
     Flux[flux-system] --> GatewayAPI[gateway-api]
     GatewayAPI --> Cilium[cilium]
+    Cilium --> Reloader[reloader]
     Cilium --> ExternalDNS[external-dns]
     Cilium --> CertManager[cert-manager]
     Cilium --> Observability[observability]
@@ -207,3 +209,4 @@ graph TD
 | **Radar UI** | `http://radar.homelab.local` | `radar` | 9000 | Visualiseur d'état et graphe GitOps FluxCD |
 | **Hubble UI** | `http://hubble.homelab.local` | `kube-system` | 80 | Observabilité réseau et flux CNI Cilium |
 | **Kyverno** | Internal API Server / Webhook | `kyverno` | 9443 | Moteur de politiques de sécurité K8s |
+| **Reloader** | Internal Controller | `reloader` | - | Rechargement auto des Pods (ConfigMap/Secrets) |
