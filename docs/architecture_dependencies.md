@@ -44,12 +44,20 @@ flowchart TD
 * **Raison :** Les CRDs Gateway API (`GatewayClass`, `Gateway`, `HTTPRoute`) doivent exister dans le cluster
   avant que le contrôleur Cilium ne tente d'initialiser son module Gateway API.
 
-### Étape 2 : `cilium` (Niveau 1)
+### Étape 2 : `cilium` (Niveau 1 - IaaS)
 
-* **Description :** Déploie le CNI Cilium, la gestion IPAM LoadBalancer, les politiques L2 Announcement et Envoy.
+* **Description :** Déploie le CNI Cilium, la gestion IPAM L2 Announcements (`172.18.100.0/24`) et le contrôleur
+  Gateway API.
 * **Dépendance :** `dependsOn: [{ name: gateway-api }]`
 * **Raison :** Cilium active son contrôleur Gateway API natif et enregistre la `GatewayClass` ainsi que la `Gateway`
   globale (`global-gateway`). Il attribue l'IP LoadBalancer `172.18.100.1`.
+
+### Étape 2.1 : `reloader` (Niveau 1 - IaaS)
+
+* **Description :** Déploie le contrôleur Stakater Reloader pour surveiller les ConfigMaps et Secrets et automatiser
+  le redémarrage (rolling update) des pods lors de mises à jour.
+* **Dépendance :** `dependsOn: [{ name: cilium }]`
+* **Raison :** Fournit un mécanisme universel de rechargement automatique pour tous les composants IaaS/PaaS annotés.
 
 ### Étape 3 : `cert-manager` (Niveau 2 - PaaS)
 
