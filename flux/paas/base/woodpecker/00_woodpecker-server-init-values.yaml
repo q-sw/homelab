@@ -6,8 +6,8 @@ server:
     WOODPECKER_ADMIN: "gitea_admin"
     WOODPECKER_GITEA: "true"
     WOODPECKER_GITEA_URL: "http://git.homelab.local"
-    WOODPECKER_GITEA_CLIENT: "placeholder-gitea-client-id"
-    WOODPECKER_GITEA_SECRET: "placeholder-gitea-client-secret"
+    WOODPECKER_GITEA_CLIENT: "bab94869-a610-4259-87b4-39e600121b40"
+    WOODPECKER_GITEA_SECRET: "gto_2ks5l6meffh66krmgfndrkoeynhk2d3moeemvne4zwy23pknztia" #gitleaks:allow
   createAgentSecret: true
   prometheus:
     podmonitor:
