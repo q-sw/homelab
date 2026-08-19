@@ -1,0 +1,9 @@
+---
+reloader:
+  autoReloadAll: true
+  watchGlobally: true
+  logFormat: json
+  serviceMonitor:
+    enable: true
+    additionalLabels:
+      release: prometheus
