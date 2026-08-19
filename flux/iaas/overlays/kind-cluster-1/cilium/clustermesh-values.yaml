@@ -28,8 +28,9 @@ clustermesh:
       server:
         extraDnsNames:
           - "*.homelab.local"
-          - "cm-c1.homelab.local"
-          - "cm-c2.homelab.local"
+          - "*.clustermesh.internal"
+          - "cluster-home-1.clustermesh.internal"
+          - "cluster-home-2.clustermesh.internal"
   mcsapi:
     enabled: false
     corednsAutoConfigure:
