@@ -1,7 +1,7 @@
 CILIUM_HELM_VERSION=1.19.1
 GATEWAY_API_VERSION=1.3.0
 
-.PHONY: cilium-helm-repo install-gateway-api-crd cilium-init
+.PHONY: cilium-helm-repo install-gateway-api-crd cilium-init cilium-clustermesh-enable cilium-clustermesh-status
 
 #-- manage cilium tasks
 cilium-helm-repo: ## Add Cilium helm repository
@@ -30,13 +30,24 @@ cilium-init: install-gateway-api-crd ## Init Cilium on Cluster (Usage: make cili
 	kubectl apply -f $(CILIUM_INIT_DIR)/httpRoute_HubbleUI.yaml --context $(KUBECONTEXT)
 
 #-- Multi-Cluster Mesh (Cilium ClusterMesh)
-cilium-clustermesh-enable: ## Enable Cilium ClusterMesh (Usage: make clustermesh-enable CLUSTER=1)
-	cilium clustermesh enable --context $(KUBECONTEXT)
+cilium-clustermesh-enable: ## Enable Cilium ClusterMesh (Usage: make cilium-clustermesh-enable CLUSTER=1)
+	@if kubectl get helmrelease cilium -n flux-system --context $(KUBECONTEXT) >/dev/null 2>&1; then \
+		echo "FluxCD detected on $(KUBECONTEXT). Reconciling Cilium HelmRelease via FluxCD..."; \
+		flux reconcile source git flux-system -n flux-system --context $(KUBECONTEXT) && \
+		flux reconcile kustomization cilium -n flux-system --context $(KUBECONTEXT) && \
+		flux reconcile helmrelease cilium -n flux-system --context $(KUBECONTEXT); \
+	else \
+		echo "Applying Cilium ClusterMesh values directly via Helm on $(KUBECONTEXT)..."; \
+		helm upgrade --install kube-system-cilium cilium/cilium \
+			--version ${CILIUM_HELM_VERSION} \
+			--namespace kube-system \
+			--kube-context $(KUBECONTEXT) \
+			-f $(CILIUM_INIT_DIR)/00_init-values.yaml \
+			-f $(CILIUM_INIT_DIR)/01_clustermesh-values.yaml \
+			--wait; \
+	fi
 
-cilium-clustermesh-connect: ## Connect two clusters (Usage: make clustermesh-connect CLUSTER_A=1 CLUSTER_B=2)
-	cilium clustermesh connect --context kind-cluster-home-$(CLUSTER_A) --destination-context kind-cluster-home-$(CLUSTER_B)
-
-cilium-clustermesh-status: ## Check ClusterMesh status (Usage: make clustermesh-status CLUSTER=1)
+cilium-clustermesh-status: ## Check ClusterMesh status (Usage: make cilium-clustermesh-status CLUSTER=1)
 	cilium clustermesh status --context $(KUBECONTEXT)
 
 #-- Shorthands
