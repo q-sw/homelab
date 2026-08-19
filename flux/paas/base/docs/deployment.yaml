@@ -18,7 +18,7 @@ spec:
       containers:
         - name: docs-web
           image: git.homelab.local/gitea_admin/homelab-docs:latest
-          imagePullPolicy: Always
+          imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 80
               name: http
