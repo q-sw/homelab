@@ -30,6 +30,11 @@ services:
         subtitle: "FluxCD GitOps Visualizer"
         tag: "gitops"
         url: "http://radar.homelab.local"
+      - name: "Woodpecker CI"
+        icon: "fas fa-cogs"
+        subtitle: "Continuous Integration Engine"
+        tag: "cicd"
+        url: "http://woodpecker.homelab.local"
 
   - name: "Observability"
     icon: "fas fa-chart-line"

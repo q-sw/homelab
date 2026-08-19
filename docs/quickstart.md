@@ -108,6 +108,7 @@ Une fois le bootstrap terminé, tous les services sont immédiatement accessible
 | **Prometheus** | `http://prometheus.homelab.local` | Console de requêtes PromQL | Accès libre |
 | **Radar UI** | `http://radar.homelab.local` | Graphe de réconciliation FluxCD | Accès libre |
 | **Hubble UI** | `http://hubble.homelab.local` | Cartographie réseau Cilium CNI | Accès libre |
+| **Woodpecker CI** | `http://woodpecker.homelab.local` | Moteur d'intégration continue (CI) | OAuth2 Gitea |
 
 ---
 
