@@ -12,5 +12,6 @@ steps:
       password:
         from_secret: gitea_password
     when:
-      event: push
-      branch: main
+      - event: push
+        branch: main
+      - event: manual
