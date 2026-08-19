@@ -3,11 +3,17 @@ steps:
     image: plugins/kaniko
     settings:
       registry: http://git.homelab.local
-      repo: git.homelab.local/gitea_admin/home-lab
+      repo: git.homelab.local/gitea_admin/home-lab/docs
       tags:
         - latest
         - ${CI_COMMIT_SHA:0:8}
       insecure: true
+      snapshot_mode: redo
+      ignore_paths:
+        - /product_uuid
+        - /sys
+        - /proc
+        - /dev
       username: gitea_admin
       password:
         from_secret: gitea_password
