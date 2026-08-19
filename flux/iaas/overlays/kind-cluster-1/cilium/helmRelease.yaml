@@ -12,3 +12,6 @@ spec:
     - kind: ConfigMap
       name: cilium-values-cluster-1
       valuesKey: values.yaml
+    - kind: ConfigMap
+      name: clustermesh-values-cluster-1
+      valuesKey: clustermesh-values.yaml

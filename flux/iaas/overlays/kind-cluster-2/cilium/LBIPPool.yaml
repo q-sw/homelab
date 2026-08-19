@@ -1,0 +1,10 @@
+---
+apiVersion: "cilium.io/v2"
+kind: CiliumLoadBalancerIPPool
+metadata:
+  name: lb-ip-pool
+  namespace: kube-system
+spec:
+  allowFirstLastIPs: "No"
+  blocks:
+    - cidr: "172.18.200.0/24"
