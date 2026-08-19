@@ -2,8 +2,8 @@ steps:
   build-docs-image:
     image: plugins/kaniko
     settings:
-      registry: git.homelab.local
-      repo: gitea_admin/docs
+      registry: http://git.homelab.local
+      repo: git.homelab.local/gitea_admin/home-lab
       tags:
         - latest
         - ${CI_COMMIT_SHA:0:8}
