@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: docs-server
+  namespace: docs
+  labels:
+    app: docs-server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: docs-server
+  template:
+    metadata:
+      labels:
+        app: docs-server
+    spec:
+      containers:
+        - name: mkdocs
+          image: squidfunk/mkdocs-material:latest
+          command:
+            - mkdocs
+            - serve
+            - --dev-addr
+            - 0.0.0.0:8000
+          ports:
+            - containerPort: 8000
+              name: http
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 256Mi
