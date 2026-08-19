@@ -1,6 +1,6 @@
 steps:
   build-docs-image:
-    image: woodpeckerci/plugin-docker-buildx
+    image: woodpeckerci/plugin-docker-buildx:insecure
     settings:
       registry: git.homelab.local
       repo: gitea_admin/home-lab/docs
@@ -8,6 +8,10 @@ steps:
         - latest
         - ${CI_COMMIT_SHA:0:8}
       insecure: true
+      buildkit_config: |
+        [registry."git.homelab.local"]
+          http = true
+          insecure = true
       username: gitea_admin
       password:
         from_secret: gitea_password
