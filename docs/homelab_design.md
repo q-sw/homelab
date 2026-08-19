@@ -33,6 +33,7 @@ La plateforme est organisée en **5 couches superposées** ayant des dépendance
 flowchart TD
     subgraph L4 ["Couche 4 : Applications & Portails (PaaS)"]
         Gitea["Gitea (Git Forge)<br/>git.homelab.local"]
+        Woodpecker["Woodpecker CI (Engine)<br/>woodpecker.homelab.local"]
         Homer["Homer (Dashboard)<br/>homer.homelab.local"]
         Radar["Radar (FluxCD UI)<br/>radar.homelab.local"]
     end
@@ -49,6 +50,7 @@ flowchart TD
 
     subgraph L2 ["Couche 2 : Services Plateforme & Sécurité (PaaS)"]
         Vault["HashiCorp Vault (HA Raft)<br/>vault.homelab.local"]
+        Kyverno["Kyverno (Policy Engine)"]
         CertManager["cert-manager"]
         ExternalDNS["ExternalDNS + CoreDNS + etcd<br/>IP LB: 172.18.100.53"]
     end
@@ -182,9 +184,11 @@ graph TD
     Cilium --> CertManager[cert-manager]
     Cilium --> Observability[observability]
     Cilium --> Vault[vault]
+    Cilium --> Kyverno[kyverno]
     ExternalDNS --> Gitea[gitea]
     ExternalDNS --> Radar[radar]
     ExternalDNS --> Homer[homer]
+    Gitea --> Woodpecker[woodpecker]
 ```
 
 ---
@@ -195,9 +199,11 @@ graph TD
 | :--- | :--- | :--- | :--- | :--- |
 | **Homer** | `http://homer.homelab.local` | `homer` | 8080 | **Portail et tableau de bord unifié** |
 | **Gitea** | `http://git.homelab.local` | `gitea` | 3000 | Forge Git locale et serveur de dépôts |
+| **Woodpecker CI** | `http://woodpecker.homelab.local` | `woodpecker` | 8000 | Moteur d'intégration continue (CI) découplé |
 | **Vault** | `http://vault.homelab.local/ui/` | `vault` | 8200 | Interface de gestion des secrets et identités |
 | **Grafana** | `http://grafana.homelab.local` | `observability` | 3000 | Visualisation des métriques, logs et traces |
 | **Prometheus** | `http://prometheus.homelab.local` | `observability` | 9090 | Console de requête métriques (PromQL) |
 | **Alertmanager** | `http://alertmanager.homelab.local` | `observability` | 9093 | Interface de gestion et routage des alertes |
 | **Radar UI** | `http://radar.homelab.local` | `radar` | 9000 | Visualiseur d'état et graphe GitOps FluxCD |
 | **Hubble UI** | `http://hubble.homelab.local` | `kube-system` | 80 | Observabilité réseau et flux CNI Cilium |
+| **Kyverno** | Internal API Server / Webhook | `kyverno` | 9443 | Moteur de politiques de sécurité K8s |

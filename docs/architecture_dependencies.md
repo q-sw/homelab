@@ -107,6 +107,12 @@ flowchart TD
 * **Dépendance :** `dependsOn: [{ name: cilium }]`
 * **Raison :** Sécurise le cluster via des contrôleurs de validation/mutation et envoie les télémétries aux agents de monitoring.
 
+### Étape 10 : `woodpecker` (Niveau 3 - PaaS)
+
+* **Description :** Moteur d'intégration continue (CI) découplé (Server & Agent).
+* **Dépendance :** `dependsOn: [{ name: gitea }]`
+* **Raison :** Requiert l'authentification OAuth2 et la connectivité réseau avec la forge Git locale Gitea.
+
 ---
 
 ## 3. 🌐 Flux de données et d'exécution au Runtime
