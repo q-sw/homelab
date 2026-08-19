@@ -1,6 +1,6 @@
 steps:
   build-docs-image:
-    image: plugins/docker
+    image: woodpeckerci/plugin-docker-buildx
     settings:
       registry: git.homelab.local
       repo: gitea_admin/homelab-docs
