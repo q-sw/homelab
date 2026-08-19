@@ -100,3 +100,20 @@ spec:
   prune: true
   wait: true
   timeout: 5m
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: woodpecker
+  namespace: flux-system
+spec:
+  interval: 10m
+  dependsOn:
+    - name: gitea
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./flux/paas/base/woodpecker
+  prune: true
+  wait: true
+  timeout: 5m
