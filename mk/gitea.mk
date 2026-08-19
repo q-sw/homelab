@@ -12,10 +12,10 @@ gitea-init: ## Init Gitea on Cluster (Usage: make gitea-init CLUSTER=1)
 		--namespace gitea \
 		--create-namespace \
 		--version ${GITEA_HELM_VERSION} \
-		-f init/gitea/00_gitea-init-values.yaml \
+		-f flux/paas/base/gitea/00_gitea-init-values.yaml \
 		--kube-context $(KUBECONTEXT) \
 		--wait && \
-	kubectl apply -f init/gitea/httpRoute.yaml --context $(KUBECONTEXT)
+	kubectl apply -f flux/paas/base/gitea/httpRoute.yaml --context $(KUBECONTEXT)
 
 gitea-init-%: ## Init Gitea by Cluster ID (Shorthand: make gitea-init-1)
 	$(MAKE) gitea-init CLUSTER=$*

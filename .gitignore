@@ -2,8 +2,9 @@
 .idea/
 .vscode/
 
-# Generated certs
-init/cilium/certs/
+# Generated certs / temp
+tmp/
+
 
 # Temporary / backups
 bak/

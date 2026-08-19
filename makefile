@@ -4,7 +4,9 @@ CLUSTER_NAME := cluster-home-$(CLUSTER)
 KUBECONTEXT := kind-$(CLUSTER_NAME)
 KIND_CONFIG := ./clusters_definition/kind-cluster-$(CLUSTER).yaml
 FLUX_PATH := flux/clusters/kind-cluster-$(CLUSTER)
-CILIUM_INIT_DIR := init/cilium/cluster-$(CLUSTER)
+CILIUM_OVERLAY_DIR := flux/iaas/overlays/kind-cluster-$(CLUSTER)/cilium
+CILIUM_BASE_DIR := flux/iaas/base/cilium
+GATEWAY_BASE_DIR := flux/iaas/base/gateway-api
 
 #-- Include modular Makefiles
 include mk/cilium.mk

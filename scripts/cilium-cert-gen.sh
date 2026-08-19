@@ -2,7 +2,7 @@
 set -eo pipefail
 
 # Configuration
-OUTPUT_DIR="init/cilium/certs"
+OUTPUT_DIR="tmp/cilium/certs"
 CA_CN="Cilium Cluster Mesh CA"
 CA_ALGO="ecdsa"
 CA_SIZE=256

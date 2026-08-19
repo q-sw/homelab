@@ -21,13 +21,14 @@ cilium-init: install-gateway-api-crd ## Init Cilium on Cluster (Usage: make cili
 		--version ${CILIUM_HELM_VERSION} \
 		--namespace kube-system \
 		--kube-context $(KUBECONTEXT) \
-		-f $(CILIUM_INIT_DIR)/00_init-values.yaml \
+		-f $(CILIUM_BASE_DIR)/00_init-values.yaml \
+		-f $(CILIUM_OVERLAY_DIR)/values.yaml \
 		--wait && \
-	kubectl apply -f $(CILIUM_INIT_DIR)/L2Announcement.yaml --context $(KUBECONTEXT) && \
-	kubectl apply -f $(CILIUM_INIT_DIR)/LBIPPool.yaml --context $(KUBECONTEXT) && \
-	kubectl apply -f $(CILIUM_INIT_DIR)/gateway.yaml --context $(KUBECONTEXT) && \
-	kubectl apply -f $(CILIUM_INIT_DIR)/gatewayClass.yaml --context $(KUBECONTEXT) && \
-	kubectl apply -f $(CILIUM_INIT_DIR)/httpRoute_HubbleUI.yaml --context $(KUBECONTEXT)
+	kubectl apply -f $(CILIUM_OVERLAY_DIR)/L2Announcement.yaml --context $(KUBECONTEXT) && \
+	kubectl apply -f $(CILIUM_OVERLAY_DIR)/LBIPPool.yaml --context $(KUBECONTEXT) && \
+	kubectl apply -f $(GATEWAY_BASE_DIR)/gateway.yaml --context $(KUBECONTEXT) && \
+	kubectl apply -f $(GATEWAY_BASE_DIR)/gatewayClass.yaml --context $(KUBECONTEXT) && \
+	kubectl apply -f $(CILIUM_OVERLAY_DIR)/httpRoute_HubbleUI.yaml --context $(KUBECONTEXT)
 
 #-- Multi-Cluster Mesh (Cilium ClusterMesh)
 cilium-clustermesh-enable: ## Enable Cilium ClusterMesh (Usage: make cilium-clustermesh-enable CLUSTER=1)
@@ -42,8 +43,9 @@ cilium-clustermesh-enable: ## Enable Cilium ClusterMesh (Usage: make cilium-clus
 			--version ${CILIUM_HELM_VERSION} \
 			--namespace kube-system \
 			--kube-context $(KUBECONTEXT) \
-			-f $(CILIUM_INIT_DIR)/00_init-values.yaml \
-			-f $(CILIUM_INIT_DIR)/01_clustermesh-values.yaml \
+			-f $(CILIUM_BASE_DIR)/00_init-values.yaml \
+			-f $(CILIUM_OVERLAY_DIR)/values.yaml \
+			-f $(CILIUM_OVERLAY_DIR)/clustermesh-values.yaml \
 			--wait; \
 	fi
 

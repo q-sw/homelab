@@ -9,21 +9,21 @@ helm-repo-dns: ## Add DNS related helm repositories
 	helm repo update
 
 external-dns-init-etcd: ## Install etcd for DNS automation on Cluster (Usage: make external-dns-init-etcd CLUSTER=1)
-	kubectl apply -k init/external-dns/ --context $(KUBECONTEXT)
+	kubectl apply -k flux/iaas/base/external-dns/ --context $(KUBECONTEXT)
 
 external-dns-init-coredns: helm-repo-dns ## Install CoreDNS on Cluster (Usage: make external-dns-init-coredns CLUSTER=1)
 	helm upgrade --install coredns coredns/coredns \
 		--version ${COREDNS_VERSION} \
 		--namespace external-dns --create-namespace \
 		--kube-context $(KUBECONTEXT) \
-		-f init/external-dns/00_coredns-init-values.yaml --wait
+		-f flux/iaas/base/external-dns/00_coredns-init-values.yaml --wait
 
 external-dns-init-external-dns: helm-repo-dns ## Install ExternalDNS on Cluster (Usage: make external-dns-init-external-dns CLUSTER=1)
 	helm upgrade --install external-dns external-dns/external-dns \
 		--version ${EXTERNAL_DNS_VERSION} \
 		--namespace external-dns --create-namespace \
 		--kube-context $(KUBECONTEXT) \
-		-f init/external-dns/00_externaldns-init-values.yaml --wait
+		-f flux/iaas/base/external-dns/00_externaldns-init-values.yaml --wait
 
 external-dns-setup: external-dns-init-etcd external-dns-init-coredns external-dns-init-external-dns ## Install full DNS automation stack on Cluster (Usage: make external-dns-setup CLUSTER=1)
 

@@ -178,7 +178,6 @@ curl -i http://vault.homelab.local/ui/
 │   │   └── overlays/        # Overlays spécifiques (kind-cluster-1)
 │   └── paas/                # Manifests applicatifs et plateforme
 │       └── base/            # cert-manager, gitea, observability, radar, vault
-├── init/                    # Fichiers et manifests d'initialisation manuelle
 ├── mk/                      # Modules Makefile inclus (cilium, external-dns, vault, etc.)
 ├── scripts/                 # Scripts d'initialisation et utilitaires
 ├── flake.nix                # Environnement Nix reproducible
