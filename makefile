@@ -9,6 +9,7 @@ CILIUM_INIT_DIR := init/cilium/cluster-$(CLUSTER)
 #-- Include modular Makefiles
 include mk/cilium.mk
 include mk/external-dns.mk
+include mk/reloader.mk
 include mk/gitea.mk
 include mk/cert-manager.mk
 include mk/observability.mk
