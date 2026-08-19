@@ -1,20 +1,13 @@
 steps:
   build-docs-image:
-    image: woodpeckerci/plugin-docker-buildx:insecure
+    image: plugins/kaniko
     settings:
-      registry: http://git.homelab.local
-      repo: git.homelab.local/gitea_admin/docs
+      registry: git.homelab.local
+      repo: gitea_admin/docs
       tags:
         - latest
         - ${CI_COMMIT_SHA:0:8}
       insecure: true
-      buildkit_config: |
-        [registry."git.homelab.local"]
-          http = true
-          insecure = true
-        [registry."git.homelab.local:80"]
-          http = true
-          insecure = true
       username: gitea_admin
       password:
         from_secret: gitea_password
