@@ -19,6 +19,7 @@ include mk/vault.mk
 include mk/homer.mk
 include mk/kyverno.mk
 include mk/woodpecker.mk
+include mk/docs.mk
 
 GITEA_URL=git.homelab.local
 GITEA_ACCOUNT=gitea_admin
