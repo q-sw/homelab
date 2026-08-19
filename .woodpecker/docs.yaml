@@ -3,7 +3,7 @@ steps:
     image: woodpeckerci/plugin-docker-buildx:insecure
     settings:
       registry: git.homelab.local
-      repo: gitea_admin/docs
+      repo: git.homelab.local/gitea_admin/docs
       tags:
         - latest
         - ${CI_COMMIT_SHA:0:8}
