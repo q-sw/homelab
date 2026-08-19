@@ -2,7 +2,7 @@ steps:
   build-docs-image:
     image: woodpeckerci/plugin-docker-buildx:insecure
     settings:
-      registry: git.homelab.local
+      registry: http://git.homelab.local
       repo: git.homelab.local/gitea_admin/docs
       tags:
         - latest
