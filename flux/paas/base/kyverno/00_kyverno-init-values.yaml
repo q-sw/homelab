@@ -1,0 +1,96 @@
+---
+crds:
+  install: true
+
+metricsConfig:
+  namespaces:
+    exclude: []
+    include: []
+
+tracingConfig:
+  enabled: true
+  address: "alloy.observability.svc.cluster.local"
+  port: 4317
+  creds: ""
+
+profilingConfig:
+  enabled: true
+  address: ""
+  port: 6060
+
+admissionController:
+  replicas: 2
+  metricsService:
+    create: true
+  serviceMonitor:
+    enabled: true
+    interval: 30s
+    scrapeTimeout: 25s
+    additionalLabels:
+      release: prometheus
+  tracing:
+    enabled: true
+  profiling:
+    enabled: true
+
+backgroundController:
+  replicas: 2
+  metricsService:
+    create: true
+  serviceMonitor:
+    enabled: true
+    interval: 30s
+    scrapeTimeout: 25s
+    additionalLabels:
+      release: prometheus
+  tracing:
+    enabled: true
+  profiling:
+    enabled: true
+
+cleanupController:
+  replicas: 2
+  metricsService:
+    create: true
+  serviceMonitor:
+    enabled: true
+    interval: 30s
+    scrapeTimeout: 25s
+    additionalLabels:
+      release: prometheus
+  tracing:
+    enabled: true
+  profiling:
+    enabled: true
+
+reportsController:
+  replicas: 2
+  metricsService:
+    create: true
+  serviceMonitor:
+    enabled: true
+    interval: 30s
+    scrapeTimeout: 25s
+    additionalLabels:
+      release: prometheus
+  tracing:
+    enabled: true
+  profiling:
+    enabled: true
+
+reports-server:
+  enabled: true
+  metricsService:
+    create: true
+  serviceMonitor:
+    enabled: true
+    interval: 30s
+    scrapeTimeout: 25s
+    additionalLabels:
+      release: prometheus
+
+grafana:
+  enabled: true
+  configMap:
+    annotations:
+      grafana_dashboard: "1"
