@@ -7,5 +7,6 @@ tmp/
 
 
 # Temporary / backups
+site/
 bak/
 TODO.md

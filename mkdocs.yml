@@ -1,0 +1,53 @@
+site_name: HomeLab Kubernetes Documentation
+site_url: http://docs.homelab.local
+site_description: Documentation d'architecture, d'infrastructure IaC et de déploiement GitOps pour le Homelab Kubernetes.
+site_author: Dev / SRE Team
+
+theme:
+  name: material
+  language: fr
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Passer au mode sombre
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Passer au mode clair
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.expand
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+  - tables
+  - toc:
+      permalink: true
+
+nav:
+  - Accueil: index.md
+  - Démarrage Rapide: quickstart.md
+  - Architecture & Design: homelab_design.md
+  - Arbre des Dépendances: architecture_dependencies.md
+  - Réseau & ClusterMesh: cilium_clustermesh_guide.md
+  - Sécurité & Vault Injector: vault_injector_guide.md
+  - Guide FluxCD: fluxcd_guide.md
