@@ -64,3 +64,8 @@ services:
         icon: "fas fa-columns"
         subtitle: "This Dashboard"
         url: "http://homer.homelab.local"
+      - name: "Documentation"
+        icon: "fas fa-book"
+        subtitle: "MkDocs Portal"
+        tag: "docs"
+        url: "http://docs.homelab.local"
