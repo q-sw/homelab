@@ -16,20 +16,16 @@ spec:
         app: docs-server
     spec:
       containers:
-        - name: mkdocs
-          image: squidfunk/mkdocs-material:latest
-          command:
-            - mkdocs
-            - serve
-            - --dev-addr
-            - 0.0.0.0:8000
+        - name: docs-web
+          image: git.homelab.local/gitea_admin/homelab-docs:latest
+          imagePullPolicy: Always
           ports:
-            - containerPort: 8000
+            - containerPort: 80
               name: http
           resources:
             requests:
-              cpu: 50m
-              memory: 64Mi
+              cpu: 20m
+              memory: 32Mi
             limits:
-              cpu: 200m
-              memory: 256Mi
+              cpu: 100m
+              memory: 128Mi
