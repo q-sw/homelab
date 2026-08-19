@@ -101,6 +101,12 @@ flowchart TD
 * **Dépendance :** `dependsOn: [{ name: external-dns }]`
 * **Raison :** Centralise tous les liens d'accès de la plateforme et requiert que le système DNS soit opérationnel.
 
+### Étape 9 : `kyverno` (Niveau 3 - PaaS)
+
+* **Description :** Moteur de politiques de sécurité (Policy Engine), de validation et de génération de rapports.
+* **Dépendance :** `dependsOn: [{ name: cilium }]`
+* **Raison :** Sécurise le cluster via des contrôleurs de validation/mutation et envoie les télémétries aux agents de monitoring.
+
 ---
 
 ## 3. 🌐 Flux de données et d'exécution au Runtime
