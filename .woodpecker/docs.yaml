@@ -12,6 +12,9 @@ steps:
         [registry."git.homelab.local"]
           http = true
           insecure = true
+        [registry."git.homelab.local:80"]
+          http = true
+          insecure = true
       username: gitea_admin
       password:
         from_secret: gitea_password
