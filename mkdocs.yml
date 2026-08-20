@@ -48,6 +48,7 @@ nav:
   - Démarrage Rapide: quickstart.md
   - Architecture & Design: homelab_design.md
   - Arbre des Dépendances: architecture_dependencies.md
+  - Integration Continue (Woodpecker): woodpecker_ci_guide.md
   - Réseau & ClusterMesh: cilium_clustermesh_guide.md
   - Sécurité & Vault Injector: vault_injector_guide.md
   - Guide FluxCD: fluxcd_guide.md
