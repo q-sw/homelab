@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
   - helmRepository.yaml
   - helmRelease.yaml
+  - rbac.yaml
 
 configMapGenerator:
   - name: kyverno-values
