@@ -1,12 +1,15 @@
 when:
-  path:
-    include:
-      - docs/**/*
-      - Dockerfile
-  branch: main
-  event:
-    - push
-    - manual
+  - path:
+      include:
+        - "docs/**"
+        - "mkdocs.yml"
+        - "Dockerfile"
+        - ".woodpecker/docs.yaml"
+  - branch: main
+  - event:
+      - push
+      - manual
+
 steps:
   build-docs-image:
     image: plugins/kaniko
