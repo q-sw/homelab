@@ -4,9 +4,8 @@ variable "vault_address" {
   description = "Adresse du cluster Vault"
 }
 
-variable "vault_token" {
+variable "root_token" {
   type        = string
-  default     = "root"
   sensitive   = true
   description = "Jeton d'authentification Vault root/admin"
 }
