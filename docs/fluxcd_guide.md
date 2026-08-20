@@ -1,8 +1,8 @@
-# Guide FluxCD : Validation Pré-commit & Inspection des Ressources
+# Guide FluxCD : Validation, Inspection & Gestion OpenTofu/Terraform
 
 Ce document récapitule les commandes et méthodes essentielles pour valider vos
-configurations GitOps FluxCD localement avant de commiter, ainsi que les outils
-d'inspection des ressources en cluster.
+configurations GitOps FluxCD localement, inspecter les ressources du cluster et orchestrer
+du code **OpenTofu / Terraform** de façon 100% déclarative.
 
 ---
 
@@ -92,4 +92,63 @@ flux reconcile kustomization flux-system --with-source
 
 # Suivre les logs de tous les contrôleurs Flux en temps réel
 flux logs --all-namespaces --follow
+```
+
+---
+
+## 4. 🏗️ Orchestration OpenTofu / Terraform avec Tofu-Controller
+
+FluxCD s'interface avec **Tofu-Controller** (`infra.contrib.fluxcd.io/v1alpha2`) pour réconcilier
+du code Infrastructure as Code (HCL) directement au sein du cluster.
+
+### A. Fonctionnalités Clés
+
+* **Approbation Automatique (`approvePlan: auto`) :** Tofu-Controller exécute automatiquement les étapes
+  `tofu plan` et `tofu apply` sur les fichiers `.tf` d'un dossier Git (`path: ./terraform/vault`).
+* **Détection & Correction de Dérive (Drift Detection & Auto-Heal) :** Le contrôleur effectue des plans
+  périodiques (ex: `interval: 10m`) pour comparer l'état réel avec le code Git et corriger automatiquement tout écart.
+* **Injection de Secrets (`varsFrom`) :** Transmet des clés de Secrets Kubernetes (ex: `root_token` depuis
+  `vault-unseal-keys`) directement en variables OpenTofu (`varsKeys`).
+* **Export d'Outputs (`writeOutputsToSecret`) :** Génère un Secret Kubernetes contenant toutes les valeurs
+  exportées (`output`) par le module OpenTofu.
+
+### B. Exemple de Déclaration (`kind: Terraform`)
+
+```yaml
+apiVersion: infra.contrib.fluxcd.io/v1alpha2
+kind: Terraform
+metadata:
+  name: vault-config
+  namespace: flux-system
+spec:
+  interval: 10m
+  approvePlan: auto
+  path: ./terraform/vault
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  vars:
+    - name: vault_address
+      value: "http://vault.vault.svc.cluster.local:8200"
+  varsFrom:
+    - kind: Secret
+      name: vault-unseal-keys
+      varsKeys:
+        - root_token
+  writeOutputsToSecret:
+    name: vault-config-outputs
+```
+
+### C. Commandes d'Inspection et Réconciliation Manuel
+
+```bash
+# Statut des ressources Terraform et des plans en cours
+kubectl get terraform -n flux-system
+kubectl describe terraform vault-config -n flux-system
+
+# Forcer une détection de dérive et une réconciliation immédiate
+kubectl annotate terraform vault-config -n flux-system reconcile.fluxcd.io/requestedAt=$(date +%s) --overwrite
+
+# Inspecter le secret d'outputs généré par OpenTofu
+kubectl get secret vault-config-outputs -n flux-system -o jsonpath='{.data}' | jq .
 ```
