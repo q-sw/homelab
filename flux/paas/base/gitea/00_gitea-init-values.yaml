@@ -64,6 +64,8 @@ gitea:
       LANDING_PAGE: login
     service:
       REQUIRE_SIGNIN_VIEW: true
+    webhook:
+      ALLOWED_HOST_LIST: "*"
     oauth2:
       ENABLED: true
 
