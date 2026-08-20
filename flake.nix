@@ -48,6 +48,7 @@
 
           shellHook = ''
             echo "Running my homelab development environment"
+            trap 'if [ -d site ]; then echo "Nettoyage du dossier site/..."; rm -rf site; fi' EXIT
             source <(kubectl completion bash)
             complete -o default -F __start_kubectl k
             if [ -d .git ] && [ ! -f .git/hooks/pre-commit ]; then
