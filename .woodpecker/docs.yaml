@@ -1,14 +1,15 @@
 when:
-  - path:
-      include:
-        - "docs/**"
-        - "mkdocs.yml"
-        - "Dockerfile"
-        - ".woodpecker/docs.yaml"
-  - branch: main
-  - event:
-      - push
-      - manual
+  path:
+    include:
+      - "docs/**"
+      - "mkdocs.yml"
+      - "Dockerfile"
+      - ".woodpecker/docs.yaml"
+  branch: main
+  event:
+    - push
+    - manual
+
 steps:
   scan_vuln:
     image: woodpeckerci/plugin-trivy
