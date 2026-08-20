@@ -10,3 +10,8 @@ tmp/
 site/
 bak/
 TODO.md
+
+# Terraform / OpenTofu
+.terraform/
+*.tfstate
+*.tfstate.*
