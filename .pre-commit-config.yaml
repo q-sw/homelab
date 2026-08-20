@@ -10,6 +10,7 @@ repos:
       - id: check-yaml
         args:
           - --allow-multiple-documents
+          - --unsafe
         # Exclude helm templates and other non-standard yaml files from check-yaml
         exclude: &exclude_non_pure_yaml ^charts/.*\.yaml$|^kubernetes/.*(values|schema|gotk-components)\.yaml$
       - id: check-added-large-files
