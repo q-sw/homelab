@@ -17,5 +17,7 @@ spec:
     - kind: Secret
       name: vault-unseal-keys
       namespace: vault
+      varsKeys:
+        - root_token
   writeOutputsToSecret:
     name: vault-config-outputs
