@@ -121,6 +121,18 @@ flowchart TD
 * **Dépendance :** `dependsOn: [{ name: gitea }]`
 * **Raison :** Requiert l'authentification OAuth2 et la connectivité réseau avec la forge Git locale Gitea.
 
+### Étape 11 : `tofu-controller` (Niveau 3 - PaaS)
+
+* **Description :** Contrôleur GitOps OpenTofu/Terraform autonome pour l'orchestration de code IaC dans FluxCD.
+* **Dépendance :** `dependsOn: [{ name: cilium }]`
+* **Raison :** Fournit le moteur de réconciliation HCL et de détection de dérive (drift detection) dans le cluster.
+
+### Étape 12 : `vault-config` (Niveau 4 - PaaS)
+
+* **Description :** Ressource `OpenTofu` gérant la configuration déclarative de Vault (KV Store v2, politiques HCL, rôles).
+* **Dépendance :** `dependsOn: [{ name: vault }, { name: tofu-controller }]`
+* **Raison :** Exécute automatiquement `tofu apply` sur `./terraform/vault` après l'initialisation de Vault et de Tofu Controller.
+
 ---
 
 ## 3. 🌐 Flux de données et d'exécution au Runtime

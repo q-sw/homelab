@@ -1,0 +1,17 @@
+apiVersion: infra.contrib.fluxcd.io/v1alpha1
+kind: OpenTofu
+metadata:
+  name: vault-config
+  namespace: flux-system
+spec:
+  interval: 10m
+  approvePlan: auto
+  path: ./terraform/vault
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  vars:
+    - name: vault_address
+      value: "http://vault.vault.svc.cluster.local:8200"
+  writeOutputsToSecret:
+    name: vault-config-outputs
