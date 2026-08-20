@@ -11,6 +11,12 @@ when:
       - manual
 
 steps:
+  scan_vuln:
+    image: woodpeckerci/plugin-trivy
+    settings:
+      severity: "HIGH,CRITICAL"
+      exit-code: 0
+
   build-docs-image:
     image: plugins/kaniko
     settings:
