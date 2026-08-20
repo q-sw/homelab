@@ -29,6 +29,7 @@ theme:
     - search.suggest
     - search.highlight
     - content.code.copy
+    - toc.integrate
 
 extra_javascript:
   - https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js
@@ -54,9 +55,11 @@ markdown_extensions:
 nav:
   - Accueil: index.md
   - Démarrage Rapide: quickstart.md
-  - Architecture & Design: homelab_design.md
-  - Arbre des Dépendances: architecture_dependencies.md
-  - Integration Continue (Woodpecker): woodpecker_ci_guide.md
-  - Réseau & ClusterMesh: cilium_clustermesh_guide.md
-  - Sécurité & Vault Injector: vault_injector_guide.md
-  - Guide FluxCD: fluxcd_guide.md
+  - Architecture & Design:
+      - Design: homelab_design.md
+      - Arbre des Dépendances: architecture_dependencies.md
+      - Réseau & ClusterMesh: cilium_clustermesh_guide.md
+  - Playbooks:
+      - Integration Continue (Woodpecker): woodpecker_ci_guide.md
+      - Sécurité & Vault Injector: vault_injector_guide.md
+      - Guide FluxCD: fluxcd_guide.md
