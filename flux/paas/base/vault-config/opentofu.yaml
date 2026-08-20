@@ -14,8 +14,8 @@ spec:
     - name: vault_address
       value: "http://vault.vault.svc.cluster.local:8200"
   varsFrom:
-    - secretRef:
-        name: vault-unseal-keys
-        namespace: vault
+    - kind: Secret
+      name: vault-unseal-keys
+      namespace: vault
   writeOutputsToSecret:
     name: vault-config-outputs
