@@ -15,3 +15,4 @@ TODO.md
 .terraform/
 *.tfstate
 *.tfstate.*
+*.lock.hcl
