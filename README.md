@@ -4,6 +4,7 @@ Ce dépôt contient la configuration Infrastructure as Code (IaC) et les défini
 de services pour un environnement de démonstration / Homelab local basé sur **Kubernetes (Kind)**
 et automatisé en **GitOps avec FluxCD**.
 
+> L'ensemble de la documentation du projet est générée par IA (Gemeni 3.6 flash)
 ---
 
 ## 🏗️ Architecture
