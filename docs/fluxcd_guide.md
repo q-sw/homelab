@@ -152,3 +152,7 @@ kubectl annotate terraform vault-config -n flux-system reconcile.fluxcd.io/reque
 # Inspecter le secret d'outputs généré par OpenTofu
 kubectl get secret vault-config-outputs -n flux-system -o jsonpath='{.data}' | jq .
 ```
+
+## Ref
+
+- [https://flux-iac.github.io/tofu-controller/](https://flux-iac.github.io/tofu-controller/)
