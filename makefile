@@ -9,6 +9,7 @@ CILIUM_BASE_DIR := flux/iaas/base/cilium
 GATEWAY_BASE_DIR := flux/iaas/base/gateway-api
 
 #-- Include modular Makefiles
+include mk/registry.mk
 include mk/cilium.mk
 include mk/external-dns.mk
 include mk/reloader.mk
@@ -26,7 +27,7 @@ GITEA_ACCOUNT=gitea_admin
 GITEA_PASSWORD=gitea_admin
 REPO_NAME=home-lab
 
-.PHONY: help default create-cluster delete-cluster flux-bootstrap sync-repo
+.PHONY: help default create-cluster delete-cluster flux-bootstrap sync-repo setup-registry connect-registry populate-registry
 
 help:
 	@printf "\033[36m=====================================================================\033[0m\n"
