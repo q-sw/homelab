@@ -1,0 +1,74 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: graph-services-status
+  namespace: observability
+  labels:
+    release: prometheus
+spec:
+  groups:
+    - name: service_graph_status
+      rules:
+        # Component numeric status:
+        #   2 = red    (probe failed)
+        #   1 = orange (probe succeeded, but latency > 500ms or SSL cert expires in < 14d)
+        #   0 = green  (healthy)
+        - record: component:status
+          expr: |
+            max by (service, component) (
+              (probe_success == 0) * 0 + 2
+              or
+              (
+                (probe_success == 1)
+                and (
+                  (probe_duration_seconds > 0.5)
+                  or (probe_ssl_earliest_cert_expiry > 0 and (probe_ssl_earliest_cert_expiry - time()) < 1209600)
+                )
+              ) * 0 + 1
+              or
+              (probe_success == 1) * 0
+            )
+
+        - record: component:latency_ms
+          expr: round(max by (service, component) (probe_duration_seconds) * 1000)
+
+        # Service roll-up: worst severity across all monitored components of the service
+        - record: service:status
+          expr: max by (service) (component:status)
+
+        # Ready-to-join series for Grafana Node Graph (Services dashboard)
+        - record: service:node_status
+          expr: service:status == 2
+          labels:
+            color: red
+            secondaryStat: DOWN
+
+        - record: service:node_status
+          expr: service:status == 1
+          labels:
+            color: orange
+            secondaryStat: WARN
+
+        - record: service:node_status
+          expr: service:status == 0
+          labels:
+            color: green
+            secondaryStat: OK
+
+        # Ready-to-join series for Grafana Node Graph (Composants dashboard)
+        # Value holds latency in ms; label "color" drives the node ring color.
+        - record: component:node_status
+          expr: (component:status == 2) * 0 + on(service, component) group_left() component:latency_ms
+          labels:
+            color: red
+
+        - record: component:node_status
+          expr: (component:status == 1) * 0 + on(service, component) group_left() component:latency_ms
+          labels:
+            color: orange
+
+        - record: component:node_status
+          expr: (component:status == 0) * 0 + on(service, component) group_left() component:latency_ms
+          labels:
+            color: green

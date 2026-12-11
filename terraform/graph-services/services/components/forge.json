@@ -1,0 +1,11 @@
+{
+  "nodes": [
+    { "id": "gitea", "title": "Gitea", "subtitle": "Git Forge", "mainStat": "gitea", "probe": { "target": "http://gitea-http.gitea.svc.cluster.local:3000/api/healthz", "module": "http_2xx" } },
+    { "id": "woodpecker", "title": "Woodpecker CI", "subtitle": "CI/CD", "mainStat": "woodpecker", "probe": { "target": "http://woodpecker-server.woodpecker.svc.cluster.local:80/healthz", "module": "http_2xx" } },
+    { "id": "docs", "title": "Docs", "subtitle": "MkDocs", "mainStat": "docs", "probe": { "target": "http://docs.docs.svc.cluster.local:80/", "module": "http_2xx" } }
+  ],
+  "edges": [
+    { "id": "f1", "source": "gitea", "target": "woodpecker" },
+    { "id": "f2", "source": "woodpecker", "target": "docs" }
+  ]
+}

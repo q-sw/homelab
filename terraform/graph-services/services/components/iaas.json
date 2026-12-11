@@ -1,0 +1,15 @@
+{
+  "nodes": [
+    { "id": "cilium", "title": "Cilium", "subtitle": "CNI & Mesh", "mainStat": "cilium" },
+    { "id": "gateway-api", "title": "Gateway API", "subtitle": "Ingress", "mainStat": "gateway-api" },
+    { "id": "external-dns", "title": "External DNS", "subtitle": "DNS", "mainStat": "external-dns" },
+    { "id": "reloader", "title": "Reloader", "subtitle": "Config Reload", "mainStat": "reloader" },
+    { "id": "flux", "title": "FluxCD", "subtitle": "GitOps", "mainStat": "flux" }
+  ],
+  "edges": [
+    { "id": "i1", "source": "cilium", "target": "gateway-api" },
+    { "id": "i2", "source": "gateway-api", "target": "external-dns" },
+    { "id": "i3", "source": "cilium", "target": "reloader" },
+    { "id": "i4", "source": "cilium", "target": "flux" }
+  ]
+}
