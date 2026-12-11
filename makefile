@@ -26,7 +26,7 @@ GITEA_ACCOUNT=gitea_admin
 GITEA_PASSWORD=gitea_admin
 REPO_NAME=home-lab
 
-.PHONY: help default create-cluster delete-cluster flux-bootstrap sync-repo
+.PHONY: help default ensure-kind-network create-cluster delete-cluster setup-cluster flux-bootstrap sync-repo
 
 help:
 	@printf "\033[36m=====================================================================\033[0m\n"
@@ -39,7 +39,20 @@ help:
 default: help
 
 #-- Cluster Management (Generic: CLUSTER=1, 2, 3...)
-create-cluster: ## Create Kind Cluster (Usage: make create-cluster CLUSTER=1 or 2)
+KIND_SUBNET ?= 172.18.0.0/16
+KIND_GATEWAY ?= 172.18.0.1
+
+ensure-kind-network: ## Ensure Docker 'kind' network uses subnet 172.18.0.0/16
+	@if ! docker network inspect kind >/dev/null 2>&1; then \
+		echo "Creating Docker network 'kind' ($(KIND_SUBNET))..."; \
+		docker network create --driver=bridge --subnet=$(KIND_SUBNET) --gateway=$(KIND_GATEWAY) kind; \
+	elif ! docker network inspect kind --format '{{range .IPAM.Config}}{{.Subnet}} {{end}}' | grep -q "$(KIND_SUBNET)"; then \
+		echo "Docker network 'kind' does not use $(KIND_SUBNET), recreating it..."; \
+		docker network rm kind || (echo "Error: remove existing Kind clusters before recreating the 'kind' network." && exit 1); \
+		docker network create --driver=bridge --subnet=$(KIND_SUBNET) --gateway=$(KIND_GATEWAY) kind; \
+	fi
+
+create-cluster: ensure-kind-network ## Create Kind Cluster (Usage: make create-cluster CLUSTER=1 or 2)
 	kind create cluster --name $(CLUSTER_NAME) --config $(KIND_CONFIG)
 
 delete-cluster: ## Delete Kind Cluster (Usage: make delete-cluster CLUSTER=1 or 2)
@@ -51,6 +64,22 @@ create-cluster-%: ## Create Cluster by ID (Shorthand: make create-cluster-1, cre
 
 delete-cluster-%: ## Delete Cluster by ID (Shorthand: make delete-cluster-1, delete-cluster-2)
 	$(MAKE) delete-cluster CLUSTER=$*
+
+#-- Full Cluster Bootstrap (Cluster -> Cilium -> DNS -> Gitea -> Sync -> FluxCD)
+setup-cluster: ## Full cluster setup up to FluxCD bootstrap (Usage: make setup-cluster CLUSTER=1)
+	$(MAKE) create-cluster CLUSTER=$(CLUSTER)
+	$(MAKE) cilium-init CLUSTER=$(CLUSTER)
+	$(MAKE) external-dns-setup CLUSTER=$(CLUSTER)
+	$(MAKE) gitea-init CLUSTER=$(CLUSTER)
+	@echo "Waiting for Gitea to be reachable at http://$(GITEA_URL)..."
+	@until curl -sf -o /dev/null "http://$(GITEA_URL)/"; do \
+		sleep 3; \
+	done
+	$(MAKE) sync-repo
+	$(MAKE) flux-bootstrap CLUSTER=$(CLUSTER)
+
+setup-cluster-%: ## Full cluster setup by Cluster ID (Shorthand: make setup-cluster-1)
+	$(MAKE) setup-cluster CLUSTER=$*
 
 #-- FluxCD GitOps Bootstrap
 flux-bootstrap: ## Bootstrap FluxCD on Cluster (Usage: make flux-bootstrap CLUSTER=1 or 2)
