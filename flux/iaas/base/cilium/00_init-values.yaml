@@ -7,8 +7,8 @@ k8sServicePort: 6443
 envoy:
   enabled: true
 
-l2Announcement:
-  enable: true
+l2announcements:
+  enabled: true
 
 gatewayAPI:
   enabled: true
