@@ -9,6 +9,8 @@ resources:
   - tempo/helmRelease.yaml
   - alloy/helmRelease.yaml
   - kube-metrics-server/helmRelease.yaml
+  - blackbox-exporter/helmRelease.yaml
+  - graph-services-rules.yaml
 
 configMapGenerator:
   - name: prometheus-values
@@ -39,5 +41,11 @@ configMapGenerator:
     namespace: flux-system
     files:
       - kube-metrics-server/00_init-values.yaml
+    options:
+      disableNameSuffixHash: true
+  - name: blackbox-exporter-values
+    namespace: flux-system
+    files:
+      - blackbox-exporter/00_init-values.yaml
     options:
       disableNameSuffixHash: true

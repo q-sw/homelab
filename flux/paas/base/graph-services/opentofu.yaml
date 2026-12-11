@@ -1,0 +1,28 @@
+---
+apiVersion: infra.contrib.fluxcd.io/v1alpha2
+kind: Terraform
+metadata:
+  name: graph-services
+  namespace: flux-system
+spec:
+  interval: 10m
+  approvePlan: auto
+  path: ./terraform/graph-services
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  vars:
+    - name: grafana_url
+      value: "http://prometheus-grafana.observability.svc.cluster.local"
+    - name: prometheus_datasource_uid
+      value: "prometheus"
+    - name: blackbox_exporter_url
+      value: "prometheus-blackbox-exporter.observability.svc.cluster.local:9115"
+    - name: probes_namespace
+      value: "observability"
+  varsFrom:
+    - kind: Secret
+      name: prometheus-grafana
+      varsKeys:
+        - admin-user
+        - admin-password

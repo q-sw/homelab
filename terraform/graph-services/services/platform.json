@@ -1,0 +1,30 @@
+{
+  "nodes": [
+    {
+      "id": "iaas",
+      "title": "IaaS",
+      "mainStat": "IaaS"
+    },
+    {
+      "id": "paas",
+      "title": "PaaS",
+      "mainStat": "PaaS"
+    },
+    {
+      "id": "observability",
+      "title": "Observability",
+      "mainStat": "Observability"
+    },
+    {
+      "id": "forge",
+      "title": "Forge & CI/CD",
+      "mainStat": "Forge"
+    }
+  ],
+  "edges": [
+    { "id": "e1", "source": "iaas", "target": "paas" },
+    { "id": "e2", "source": "iaas", "target": "observability" },
+    { "id": "e3", "source": "paas", "target": "forge" },
+    { "id": "e4", "source": "paas", "target": "observability" }
+  ]
+}

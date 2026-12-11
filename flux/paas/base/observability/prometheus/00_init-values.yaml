@@ -12,6 +12,8 @@ alertmanager:
 
 grafana:
   replicas: 1
+  plugins:
+    - yesoreyeram-infinity-datasource
   grafana.ini:
     server:
       root_url: http://grafana.homelab.local
@@ -65,6 +67,8 @@ prometheus:
     podMonitorSelector:
       matchLabels:
         release: "none"
+    probeSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
     enableFeatures:
       - otlp-write-receiver
       - out-of-order-time-window

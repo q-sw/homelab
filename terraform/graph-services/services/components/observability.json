@@ -1,0 +1,19 @@
+{
+  "nodes": [
+    { "id": "prometheus", "title": "Prometheus", "subtitle": "Metrics", "mainStat": "prometheus", "probe": { "target": "http://prometheus-kube-prometheus-prometheus.observability.svc.cluster.local:9090/-/healthy", "module": "http_2xx" } },
+    { "id": "grafana", "title": "Grafana", "subtitle": "Dashboards", "mainStat": "grafana", "probe": { "target": "http://prometheus-grafana.observability.svc.cluster.local/api/health", "module": "http_2xx" } },
+    { "id": "loki", "title": "Loki", "subtitle": "Logs", "mainStat": "loki", "probe": { "target": "http://loki-gateway.observability.svc.cluster.local/ready", "module": "http_2xx" } },
+    { "id": "tempo", "title": "Tempo", "subtitle": "Traces", "mainStat": "tempo", "probe": { "target": "http://tempo.observability.svc.cluster.local:3200/ready", "module": "http_2xx" } },
+    { "id": "alloy", "title": "Alloy", "subtitle": "Collector", "mainStat": "alloy" },
+    { "id": "blackbox", "title": "Blackbox", "subtitle": "Prober", "mainStat": "blackbox", "probe": { "target": "http://prometheus-blackbox-exporter.observability.svc.cluster.local:9115/healthz", "module": "http_2xx" } }
+  ],
+  "edges": [
+    { "id": "o1", "source": "alloy", "target": "prometheus" },
+    { "id": "o2", "source": "alloy", "target": "loki" },
+    { "id": "o3", "source": "alloy", "target": "tempo" },
+    { "id": "o4", "source": "blackbox", "target": "prometheus" },
+    { "id": "o5", "source": "prometheus", "target": "grafana" },
+    { "id": "o6", "source": "loki", "target": "grafana" },
+    { "id": "o7", "source": "tempo", "target": "grafana" }
+  ]
+}
