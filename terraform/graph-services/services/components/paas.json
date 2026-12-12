@@ -1,7 +1,7 @@
 {
   "nodes": [
     { "id": "cert-manager", "title": "Cert-Manager", "subtitle": "TLS", "mainStat": "cert-manager" },
-    { "id": "vault", "title": "Vault", "subtitle": "Secrets", "mainStat": "vault", "probe": { "target": "http://vault.vault.svc.cluster.local:8200/v1/sys/health", "module": "http_2xx" } },
+    { "id": "vault", "title": "Vault", "subtitle": "Secrets", "mainStat": "vault", "probe": { "target": "http://vault.vault.svc.cluster.local:8200/v1/sys/health?standbyok=true", "module": "http_2xx" } },
     { "id": "kyverno", "title": "Kyverno", "subtitle": "Policies", "mainStat": "kyverno" },
     { "id": "tofu-controller", "title": "Tofu Controller", "subtitle": "IaC", "mainStat": "tofu-controller" },
     { "id": "homer", "title": "Homer", "subtitle": "Portal", "mainStat": "homer", "probe": { "target": "http://homer.homer.svc.cluster.local:80/", "module": "http_2xx" } },
