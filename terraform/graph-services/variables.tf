@@ -61,6 +61,12 @@ variable "composants_dashboard_uid" {
   default     = "composants"
 }
 
+variable "composant_detail_dashboard_uid" {
+  description = "Stable UID of the per-component diagnostic detail dashboard."
+  type        = string
+  default     = "composant-detail"
+}
+
 variable "blackbox_exporter_url" {
   description = "Blackbox Exporter host:port reachable from Prometheus."
   type        = string

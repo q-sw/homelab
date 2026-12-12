@@ -175,6 +175,24 @@
                 {
                   "matcher": {
                     "id": "byName",
+                    "options": "id"
+                  },
+                  "properties": [
+                    {
+                      "id": "links",
+                      "value": [
+                        {
+                          "targetBlank": false,
+                          "title": "Détails du composant",
+                          "url": "/d/${composant_detail_dashboard_uid}/composant-detail?var-service=$${service}&var-component=$${__data.fields.id}"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "matcher": {
+                    "id": "byName",
                     "options": "secondaryStat"
                   },
                   "properties": [
