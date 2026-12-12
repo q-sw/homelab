@@ -53,7 +53,7 @@ locals {
   composants_promql = "component:node_status{service=\"$service\"} or on(service,component) ((${local.components_fallback_expr}) and on(service) label_replace(vector(1),\"service\",\"$service\",\"\",\"\"))"
 }
 
-resource "grafana_apps_dashboard_dashboard_v2" "services" {
+resource "grafana_apps_dashboard_dashboard_v2beta1" "services" {
   metadata {
     uid        = var.services_dashboard_uid
     folder_uid = grafana_folder.services.uid
@@ -76,7 +76,7 @@ resource "grafana_apps_dashboard_dashboard_v2" "services" {
   }
 }
 
-resource "grafana_apps_dashboard_dashboard_v2" "composants" {
+resource "grafana_apps_dashboard_dashboard_v2beta1" "composants" {
   metadata {
     uid        = var.composants_dashboard_uid
     folder_uid = grafana_folder.services.uid
