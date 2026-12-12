@@ -11,6 +11,8 @@ alertmanager:
         memory: 100Mi
 
 grafana:
+  image:
+    tag: "13.4.0"
   replicas: 1
   plugins:
     - yesoreyeram-infinity-datasource
