@@ -90,11 +90,24 @@ resource "grafana_apps_dashboard_dashboard_v2beta1" "composants" {
     title = "Composants"
     tags  = ["services", "components", "topology"]
     json = templatefile("${path.module}/templates/composants.json.tftpl", {
-      datasource_uid            = grafana_data_source.infinity.uid
-      prometheus_datasource_uid = var.prometheus_datasource_uid
-      services_dashboard_uid    = var.services_dashboard_uid
-      data_json                 = jsonencode(jsonencode(local.components_graph_data))
-      promql_expr               = jsonencode(local.composants_promql)
+      datasource_uid                 = grafana_data_source.infinity.uid
+      prometheus_datasource_uid      = var.prometheus_datasource_uid
+      services_dashboard_uid         = var.services_dashboard_uid
+      composant_detail_dashboard_uid = var.composant_detail_dashboard_uid
+      data_json                      = jsonencode(jsonencode(local.components_graph_data))
+      promql_expr                    = jsonencode(local.composants_promql)
     })
   }
+}
+
+resource "grafana_dashboard" "composant_detail" {
+  folder    = grafana_folder.services.uid
+  overwrite = true
+
+  config_json = templatefile("${path.module}/templates/composant-detail.json.tftpl", {
+    dashboard_uid             = var.composant_detail_dashboard_uid
+    prometheus_datasource_uid = var.prometheus_datasource_uid
+    services_dashboard_uid    = var.services_dashboard_uid
+    composants_dashboard_uid  = var.composants_dashboard_uid
+  })
 }

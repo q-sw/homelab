@@ -8,6 +8,11 @@ output "composants_dashboard_uid" {
   value       = var.composants_dashboard_uid
 }
 
+output "composant_detail_dashboard_uid" {
+  description = "UID of the per-component diagnostic detail dashboard in Grafana."
+  value       = var.composant_detail_dashboard_uid
+}
+
 output "loaded_services" {
   description = "List of services loaded from services/components/*.json."
   value       = sort(keys(local.components_data.details))
