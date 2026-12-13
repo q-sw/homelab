@@ -117,9 +117,12 @@ resource "grafana_dashboard" "composant_detail" {
 
 locals {
   golden_signal_dashboards = {
-    "gs-cilium"     = "templates/gs-cilium.json.tftpl"
-    "gs-flux"       = "templates/gs-flux.json.tftpl"
-    "gs-kubernetes" = "templates/gs-kubernetes.json.tftpl"
+    "gs-cilium"       = "templates/gs-cilium.json.tftpl"
+    "gs-flux"         = "templates/gs-flux.json.tftpl"
+    "gs-kubernetes"   = "templates/gs-kubernetes.json.tftpl"
+    "gs-kyverno"      = "templates/gs-kyverno.json.tftpl"
+    "gs-cert-manager" = "templates/gs-cert-manager.json.tftpl"
+    "gs-vault"        = "templates/gs-vault.json.tftpl"
   }
 }
 
