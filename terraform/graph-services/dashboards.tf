@@ -28,14 +28,17 @@ locals {
     }
   }
 
-  # Strip probe config and add "component" join key so joinByField matches Prometheus without touching edges
+  # Strip probe/dashboard_uid config and add "component" join key + dynamic detailUrl
   components_graph_data = {
     details = {
       for svc_name, svc in local.components_data.details : svc_name => {
         nodes = [
           for n in svc.nodes : merge(
-            { for k, v in n : k => v if k != "probe" },
-            { component = n.id }
+            { for k, v in n : k => v if k != "probe" && k != "dashboard_uid" },
+            {
+              component = n.id
+              detailUrl = try(n.dashboard_uid, null) != null ? "/d/${n.dashboard_uid}/${n.dashboard_uid}?var-service=${svc_name}&var-component=${n.id}" : "/d/${var.composant_detail_dashboard_uid}/composant-detail?var-service=${svc_name}&var-component=${n.id}"
+            }
           )
         ]
         edges = svc.edges
@@ -106,6 +109,26 @@ resource "grafana_dashboard" "composant_detail" {
 
   config_json = templatefile("${path.module}/templates/composant-detail.json.tftpl", {
     dashboard_uid             = var.composant_detail_dashboard_uid
+    prometheus_datasource_uid = var.prometheus_datasource_uid
+    services_dashboard_uid    = var.services_dashboard_uid
+    composants_dashboard_uid  = var.composants_dashboard_uid
+  })
+}
+
+locals {
+  golden_signal_dashboards = {
+    "gs-cilium"     = "templates/gs-cilium.json.tftpl"
+    "gs-flux"       = "templates/gs-flux.json.tftpl"
+    "gs-kubernetes" = "templates/gs-kubernetes.json.tftpl"
+  }
+}
+
+resource "grafana_dashboard" "golden_signals" {
+  for_each  = local.golden_signal_dashboards
+  folder    = grafana_folder.services.uid
+  overwrite = true
+
+  config_json = templatefile("${path.module}/${each.value}", {
     prometheus_datasource_uid = var.prometheus_datasource_uid
     services_dashboard_uid    = var.services_dashboard_uid
     composants_dashboard_uid  = var.composants_dashboard_uid

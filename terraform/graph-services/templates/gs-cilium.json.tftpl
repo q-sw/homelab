@@ -1,0 +1,130 @@
+{
+  "uid": "gs-cilium",
+  "title": "Golden Signals - Cilium",
+  "description": "Golden Signals Cilium & Hubble (Trafic, Erreurs, Latence, Saturation BPF/CPU)",
+  "tags": ["services", "golden-signals", "iaas", "cilium"],
+  "timezone": "browser",
+  "editable": true,
+  "graphTooltip": 1,
+  "refresh": "15s",
+  "time": { "from": "now-1h", "to": "now" },
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Retour Composants (IaaS)",
+      "type": "link",
+      "url": "/d/${composants_dashboard_uid}/composants?var-service=iaas"
+    },
+    {
+      "asDropdown": false,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Retour Services",
+      "type": "link",
+      "url": "/d/${services_dashboard_uid}/services"
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Statut Cilium",
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "${prometheus_datasource_uid}" },
+      "targets": [{ "refId": "A", "expr": "component:status{service=\"iaas\",component=\"cilium\"}", "instant": true }],
+      "options": { "colorMode": "background", "graphMode": "none", "justifyMode": "center", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [{ "type": "value", "options": { "0": { "text": "OK", "color": "green", "index": 0 }, "1": { "text": "WARN", "color": "orange", "index": 1 }, "2": { "text": "DOWN", "color": "red", "index": 2 } } }],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "orange", "value": 1 }, { "color": "red", "value": 2 }] }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Endpoints Cilium actifs",
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "${prometheus_datasource_uid}" },
+      "targets": [{ "refId": "A", "expr": "sum(cilium_endpoint_state{endpoint_state=\"ready\"})", "instant": true }],
+      "options": { "colorMode": "value", "graphMode": "area", "justifyMode": "center", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "fieldConfig": { "defaults": { "unit": "short", "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] } } }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Pression max maps BPF",
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "${prometheus_datasource_uid}" },
+      "targets": [{ "refId": "A", "expr": "max(cilium_bpf_map_pressure)", "instant": true }],
+      "options": { "colorMode": "value", "graphMode": "area", "justifyMode": "center", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "fieldConfig": { "defaults": { "unit": "percentunit", "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "orange", "value": 0.75 }, { "color": "red", "value": 0.9 }] } } }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Drops réseau (paquets/s)",
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "${prometheus_datasource_uid}" },
+      "targets": [{ "refId": "A", "expr": "sum(rate(cilium_drop_count_total[5m]))", "instant": true }],
+      "options": { "colorMode": "value", "graphMode": "area", "justifyMode": "center", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "fieldConfig": { "defaults": { "unit": "pps", "decimals": 2, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "orange", "value": 10 }, { "color": "red", "value": 100 }] } } }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "[Trafic] Paquets & Flux Hubble traités",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+      "datasource": { "type": "prometheus", "uid": "${prometheus_datasource_uid}" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (direction) (rate(cilium_forward_count_total[5m]))", "legendFormat": "Forward {{direction}}" },
+        { "refId": "B", "expr": "sum by (verdict) (rate(hubble_flows_processed_total[5m]))", "legendFormat": "Hubble {{verdict}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "pps", "custom": { "lineWidth": 2, "fillOpacity": 15 } } }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "[Erreurs] Paquets droppés par raison",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
+      "datasource": { "type": "prometheus", "uid": "${prometheus_datasource_uid}" },
+      "targets": [
+        { "refId": "A", "expr": "topk(8, sum by (reason) (rate(cilium_drop_count_total[5m])))", "legendFormat": "{{reason}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "pps", "custom": { "lineWidth": 2, "fillOpacity": 20 } } }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "[Latence] Régénération endpoints & implémentation policies (p95)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 12 },
+      "datasource": { "type": "prometheus", "uid": "${prometheus_datasource_uid}" },
+      "targets": [
+        { "refId": "A", "expr": "histogram_quantile(0.95, sum by (le, scope) (rate(cilium_endpoint_regeneration_time_stats_seconds_bucket[5m])))", "legendFormat": "Regen p95 ({{scope}})" },
+        { "refId": "B", "expr": "histogram_quantile(0.95, sum by (le) (rate(cilium_policy_implementation_delay_bucket[5m])))", "legendFormat": "Policy delay p95" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "s", "custom": { "lineWidth": 2, "fillOpacity": 10 } } }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "[Saturation] Pression des maps BPF & CPU agents Cilium",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 12 },
+      "datasource": { "type": "prometheus", "uid": "${prometheus_datasource_uid}" },
+      "targets": [
+        { "refId": "A", "expr": "topk(6, max by (map_name) (cilium_bpf_map_pressure))", "legendFormat": "BPF {{map_name}}" },
+        { "refId": "B", "expr": "sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\"kube-system\",pod=~\"cilium-.*\",container!=\"\"}[5m]))", "legendFormat": "CPU {{pod}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "short", "custom": { "lineWidth": 2, "fillOpacity": 15 } } }
+    }
+  ],
+  "schemaVersion": 39
+}
