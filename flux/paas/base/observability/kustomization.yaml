@@ -11,6 +11,7 @@ resources:
   - kube-metrics-server/helmRelease.yaml
   - blackbox-exporter/helmRelease.yaml
   - iaas-monitors.yaml
+  - paas-monitors.yaml
   - graph-services-rules.yaml
 
 configMapGenerator:
