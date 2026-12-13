@@ -28,7 +28,7 @@ spec:
   selector:
     matchLabels:
       app.kubernetes.io/name: vault
-      vault-active: "true"
+      vault-internal: "true"
   endpoints:
     - port: http
       path: /v1/sys/metrics
