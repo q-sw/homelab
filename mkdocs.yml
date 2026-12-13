@@ -63,3 +63,30 @@ nav:
       - Integration Continue (Woodpecker): woodpecker_ci_guide.md
       - Sécurité & Vault Injector: vault_injector_guide.md
       - Guide FluxCD: fluxcd_guide.md
+  - Golden Signals:
+      - Vue d'ensemble: golden_signal/index.md
+      - IaaS:
+          - Kubernetes: golden_signal/kubernetes.md
+          - Cilium: golden_signal/cilium.md
+          - Gateway API: golden_signal/gateway-api.md
+          - External DNS: golden_signal/external-dns.md
+          - Reloader: golden_signal/reloader.md
+          - FluxCD: golden_signal/flux.md
+      - PaaS:
+          - cert-manager: golden_signal/cert-manager.md
+          - Vault: golden_signal/vault.md
+          - Kyverno: golden_signal/kyverno.md
+          - Tofu Controller: golden_signal/tofu-controller.md
+          - Homer: golden_signal/homer.md
+          - Radar: golden_signal/radar.md
+      - Observability:
+          - Prometheus: golden_signal/prometheus.md
+          - Grafana: golden_signal/grafana.md
+          - Loki: golden_signal/loki.md
+          - Tempo: golden_signal/tempo.md
+          - Grafana Alloy: golden_signal/alloy.md
+          - Blackbox Exporter: golden_signal/blackbox.md
+      - Forge:
+          - Gitea: golden_signal/gitea.md
+          - Woodpecker CI: golden_signal/woodpecker.md
+          - Docs: golden_signal/docs.md
