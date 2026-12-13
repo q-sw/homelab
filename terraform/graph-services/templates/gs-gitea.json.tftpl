@@ -1,0 +1,130 @@
+{
+  "uid": "gs-gitea",
+  "title": "Golden Signals - Gitea",
+  "description": "Golden Signals Gitea (Dépôts/Webhooks, Santé Probe, Latence HTTP, Saturation)",
+  "tags": ["services", "golden-signals", "forge", "gitea"],
+  "timezone": "browser",
+  "editable": true,
+  "graphTooltip": 1,
+  "refresh": "15s",
+  "time": { "from": "now-1h", "to": "now" },
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Retour Composants (Forge)",
+      "type": "link",
+      "url": "/d/${composants_dashboard_uid}/composants?var-service=forge"
+    },
+    {
+      "asDropdown": false,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Retour Services",
+      "type": "link",
+      "url": "/d/${services_dashboard_uid}/services"
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Statut Gitea",
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "${prometheus_datasource_uid}" },
+      "targets": [{ "refId": "A", "expr": "component:status{service=\"forge\",component=\"gitea\"}", "instant": true }],
+      "options": { "colorMode": "background", "graphMode": "none", "justifyMode": "center", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [{ "type": "value", "options": { "0": { "text": "OK", "color": "green", "index": 0 }, "1": { "text": "WARN", "color": "orange", "index": 1 }, "2": { "text": "DOWN", "color": "red", "index": 2 } } }],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "orange", "value": 1 }, { "color": "red", "value": 2 }] }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Dépôts Git",
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "${prometheus_datasource_uid}" },
+      "targets": [{ "refId": "A", "expr": "max(gitea_repositories)", "instant": true }],
+      "options": { "colorMode": "value", "graphMode": "none", "justifyMode": "center", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "fieldConfig": { "defaults": { "unit": "short", "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] } } }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Utilisateurs / Webhooks",
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "${prometheus_datasource_uid}" },
+      "targets": [{ "refId": "A", "expr": "max(gitea_users)", "instant": true }],
+      "options": { "colorMode": "value", "graphMode": "none", "justifyMode": "center", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "fieldConfig": { "defaults": { "unit": "short", "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] } } }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Latence Probe (ms)",
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "${prometheus_datasource_uid}" },
+      "targets": [{ "refId": "A", "expr": "probe_duration_seconds{service=\"forge\",component=\"gitea\"} * 1000", "instant": true }],
+      "options": { "colorMode": "value", "graphMode": "area", "justifyMode": "center", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "fieldConfig": { "defaults": { "unit": "ms", "decimals": 1, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "orange", "value": 500 }, { "color": "red", "value": 2000 }] } } }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "[Trafic] Activité Gitea (Dépôts, Webhooks, HookTasks)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+      "datasource": { "type": "prometheus", "uid": "${prometheus_datasource_uid}" },
+      "targets": [
+        { "refId": "A", "expr": "max(gitea_repositories)", "legendFormat": "Repositories" },
+        { "refId": "B", "expr": "max(gitea_webhooks)", "legendFormat": "Webhooks" },
+        { "refId": "C", "expr": "max(gitea_hooktasks)", "legendFormat": "Hook tasks" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "short", "custom": { "lineWidth": 2, "fillOpacity": 15 } } }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "[Erreurs] Disponibilité & Code HTTP /api/healthz",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
+      "datasource": { "type": "prometheus", "uid": "${prometheus_datasource_uid}" },
+      "targets": [
+        { "refId": "A", "expr": "probe_http_status_code{service=\"forge\",component=\"gitea\"}", "legendFormat": "HTTP status" },
+        { "refId": "B", "expr": "probe_success{service=\"forge\",component=\"gitea\"}", "legendFormat": "Probe success" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "short", "custom": { "lineWidth": 2, "fillOpacity": 20 } } }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "[Latence] Phases HTTP /api/healthz (ms)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 12 },
+      "datasource": { "type": "prometheus", "uid": "${prometheus_datasource_uid}" },
+      "targets": [
+        { "refId": "A", "expr": "probe_http_duration_seconds{service=\"forge\",component=\"gitea\"} * 1000", "legendFormat": "{{phase}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ms", "custom": { "lineWidth": 2, "fillOpacity": 20, "stacking": { "mode": "normal" } } } }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "[Saturation] Mémoire & CPU du pod Gitea",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 12 },
+      "datasource": { "type": "prometheus", "uid": "${prometheus_datasource_uid}" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (pod) (container_memory_working_set_bytes{namespace=\"gitea\",container!=\"\"})", "legendFormat": "RAM {{pod}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "bytes", "custom": { "lineWidth": 2, "fillOpacity": 15 } } }
+    }
+  ],
+  "schemaVersion": 39
+}

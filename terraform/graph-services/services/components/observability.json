@@ -1,8 +1,8 @@
 {
   "nodes": [
-    { "id": "prometheus", "title": "Prometheus", "subtitle": "Metrics", "mainStat": "prometheus", "probe": { "target": "http://prometheus-kube-prometheus-prometheus.observability.svc.cluster.local:9090/-/healthy", "module": "http_2xx" } },
+    { "id": "prometheus", "title": "Prometheus", "subtitle": "Metrics", "mainStat": "prometheus", "dashboard_uid": "gs-prometheus", "probe": { "target": "http://prometheus-kube-prometheus-prometheus.observability.svc.cluster.local:9090/-/healthy", "module": "http_2xx" } },
     { "id": "grafana", "title": "Grafana", "subtitle": "Dashboards", "mainStat": "grafana", "probe": { "target": "http://prometheus-grafana.observability.svc.cluster.local/api/health", "module": "http_2xx" } },
-    { "id": "loki", "title": "Loki", "subtitle": "Logs", "mainStat": "loki", "probe": { "target": "http://loki.observability.svc.cluster.local:3100/ready", "module": "http_2xx" } },
+    { "id": "loki", "title": "Loki", "subtitle": "Logs", "mainStat": "loki", "dashboard_uid": "gs-loki", "probe": { "target": "http://loki.observability.svc.cluster.local:3100/ready", "module": "http_2xx" } },
     { "id": "tempo", "title": "Tempo", "subtitle": "Traces", "mainStat": "tempo", "probe": { "target": "http://tempo.observability.svc.cluster.local:3200/ready", "module": "http_2xx" } },
     { "id": "alloy", "title": "Alloy", "subtitle": "Collector", "mainStat": "alloy" },
     { "id": "blackbox", "title": "Blackbox", "subtitle": "Prober", "mainStat": "blackbox", "probe": { "target": "http://prometheus-blackbox-exporter.observability.svc.cluster.local:9115/healthz", "module": "http_2xx" } }
