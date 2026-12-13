@@ -5,7 +5,7 @@
     { "id": "gateway-api", "title": "Gateway API", "subtitle": "Ingress", "mainStat": "gateway-api", "probe": { "target": "cilium-gateway-global-gateway.kube-system.svc.cluster.local:80", "module": "tcp_connect" } },
     { "id": "external-dns", "title": "External DNS", "subtitle": "DNS", "mainStat": "external-dns", "probe": { "target": "http://external-dns.external-dns.svc.cluster.local:7979/healthz", "module": "http_2xx" } },
     { "id": "reloader", "title": "Reloader", "subtitle": "Config Reload", "mainStat": "reloader" },
-    { "id": "flux", "title": "FluxCD", "subtitle": "GitOps", "mainStat": "flux", "dashboard_uid": "gs-flux", "probe": { "target": "source-controller.flux-system.svc.cluster.local:80", "module": "tcp_connect" } }
+    { "id": "flux", "title": "FluxCD", "subtitle": "GitOps", "mainStat": "flux", "dashboard_uid": "gs-flux" }
   ],
   "edges": [
     { "id": "i0", "source": "kubernetes", "target": "cilium" },
