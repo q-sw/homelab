@@ -123,6 +123,9 @@ locals {
     "gs-kyverno"      = "templates/gs-kyverno.json.tftpl"
     "gs-cert-manager" = "templates/gs-cert-manager.json.tftpl"
     "gs-vault"        = "templates/gs-vault.json.tftpl"
+    "gs-loki"         = "templates/gs-loki.json.tftpl"
+    "gs-prometheus"   = "templates/gs-prometheus.json.tftpl"
+    "gs-gitea"        = "templates/gs-gitea.json.tftpl"
   }
 }
 

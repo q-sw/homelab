@@ -58,6 +58,11 @@ spec:
                 (count(kube_pod_status_ready{namespace="flux-system",pod=~"tofu-controller-.*",condition="true"} == 0) > 0) * 0 + 2
                 or vector(0),
                 "service", "paas", "", ""), "component", "tofu-controller", "", "")
+              or
+              label_replace(label_replace(
+                (count(kube_pod_status_ready{namespace="observability",pod=~"alloy-.*",condition="true"} == 0) > 0) * 0 + 2
+                or vector(0),
+                "service", "observability", "", ""), "component", "alloy", "", "")
             )
 
         # 2. ERRORS (Native domain errors for IaaS components)
@@ -104,6 +109,21 @@ spec:
                 (sum(rate(controller_runtime_reconcile_errors_total{namespace="flux-system",controller="terraform"}[5m])) > 0.2) * 0 + 1
                 or vector(0),
                 "service", "paas", "", ""), "component", "tofu-controller", "", "")
+              or
+              label_replace(label_replace(
+                (sum(rate(prometheus_rule_evaluation_failures_total[5m])) > 0) * 0 + 1
+                or vector(0),
+                "service", "observability", "", ""), "component", "prometheus", "", "")
+              or
+              label_replace(label_replace(
+                (sum(rate(loki_request_duration_seconds_count{status_code=~"5.."}[5m])) > 0.5) * 0 + 1
+                or vector(0),
+                "service", "observability", "", ""), "component", "loki", "", "")
+              or
+              label_replace(label_replace(
+                (sum(rate(grafana_http_request_duration_seconds_count{status_code=~"5.."}[5m])) > 0.5) * 0 + 1
+                or vector(0),
+                "service", "observability", "", ""), "component", "grafana", "", "")
             )
 
         # 3. LATENCY (Blackbox latency > 500ms or SSL cert expiring in < 14d)
