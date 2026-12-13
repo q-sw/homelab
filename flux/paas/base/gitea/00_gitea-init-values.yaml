@@ -68,6 +68,8 @@ gitea:
       ALLOWED_HOST_LIST: "*"
     oauth2:
       ENABLED: true
+    metrics:
+      ENABLED: true
 
 valkey-cluster:
   enabled: false

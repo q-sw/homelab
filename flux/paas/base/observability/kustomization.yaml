@@ -12,6 +12,7 @@ resources:
   - blackbox-exporter/helmRelease.yaml
   - iaas-monitors.yaml
   - paas-monitors.yaml
+  - obs-forge-monitors.yaml
   - graph-services-rules.yaml
 
 configMapGenerator:
