@@ -1,0 +1,136 @@
+{
+  "uid": "gs-vault",
+  "title": "Golden Signals - Vault",
+  "description": "Golden Signals HashiCorp Vault (Santé HA/Unseal, Requêtes, Latence Barrier/Core, Saturation)",
+  "tags": ["services", "golden-signals", "paas", "vault"],
+  "timezone": "browser",
+  "editable": true,
+  "graphTooltip": 1,
+  "refresh": "15s",
+  "time": { "from": "now-1h", "to": "now" },
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Retour Composants (PaaS)",
+      "type": "link",
+      "url": "/d/${composants_dashboard_uid}/composants?var-service=paas"
+    },
+    {
+      "asDropdown": false,
+      "icon": "external link",
+      "includeVars": false,
+      "keepTime": true,
+      "tags": [],
+      "targetBlank": false,
+      "title": "Retour Services",
+      "type": "link",
+      "url": "/d/${services_dashboard_uid}/services"
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Statut Vault",
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "${prometheus_datasource_uid}" },
+      "targets": [{ "refId": "A", "expr": "component:status{service=\"paas\",component=\"vault\"}", "instant": true }],
+      "options": { "colorMode": "background", "graphMode": "none", "justifyMode": "center", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [{ "type": "value", "options": { "0": { "text": "OK", "color": "green", "index": 0 }, "1": { "text": "WARN", "color": "orange", "index": 1 }, "2": { "text": "DOWN", "color": "red", "index": 2 } } }],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "orange", "value": 1 }, { "color": "red", "value": 2 }] }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Probe /v1/sys/health",
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "${prometheus_datasource_uid}" },
+      "targets": [{ "refId": "A", "expr": "probe_success{service=\"paas\",component=\"vault\"}", "instant": true }],
+      "options": { "colorMode": "background", "graphMode": "none", "justifyMode": "center", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [{ "type": "value", "options": { "0": { "text": "SEALED / DOWN", "color": "red", "index": 0 }, "1": { "text": "UNSEALED / UP", "color": "green", "index": 1 } } }],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] }
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Nœud actif (Leader)",
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "${prometheus_datasource_uid}" },
+      "targets": [{ "refId": "A", "expr": "max(vault_core_active)", "instant": true }],
+      "options": { "colorMode": "value", "graphMode": "none", "justifyMode": "center", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "fieldConfig": { "defaults": { "unit": "short", "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] } } }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Latence Probe (ms)",
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "${prometheus_datasource_uid}" },
+      "targets": [{ "refId": "A", "expr": "probe_duration_seconds{service=\"paas\",component=\"vault\"} * 1000", "instant": true }],
+      "options": { "colorMode": "value", "graphMode": "area", "justifyMode": "center", "reduceOptions": { "calcs": ["lastNotNull"] } },
+      "fieldConfig": { "defaults": { "unit": "ms", "decimals": 1, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "orange", "value": 500 }, { "color": "red", "value": 2000 }] } } }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "[Trafic] Opérations Barrier (GET / PUT / LIST)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+      "datasource": { "type": "prometheus", "uid": "${prometheus_datasource_uid}" },
+      "targets": [
+        { "refId": "A", "expr": "rate(vault_barrier_get_count[5m])", "legendFormat": "barrier.get/s" },
+        { "refId": "B", "expr": "rate(vault_barrier_put_count[5m])", "legendFormat": "barrier.put/s" },
+        { "refId": "C", "expr": "rate(vault_barrier_list_count[5m])", "legendFormat": "barrier.list/s" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ops", "custom": { "lineWidth": 2, "fillOpacity": 15 } } }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "[Erreurs] Requêtes en vol & Code HTTP Probe",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
+      "datasource": { "type": "prometheus", "uid": "${prometheus_datasource_uid}" },
+      "targets": [
+        { "refId": "A", "expr": "vault_core_in_flight_requests", "legendFormat": "In-flight requests" },
+        { "refId": "B", "expr": "probe_http_status_code{service=\"paas\",component=\"vault\"}", "legendFormat": "Health HTTP status" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "short", "custom": { "lineWidth": 2, "fillOpacity": 20 } } }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "[Latence] Barrier GET (p50 / p90 / p99) & Probe HTTP",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 12 },
+      "datasource": { "type": "prometheus", "uid": "${prometheus_datasource_uid}" },
+      "targets": [
+        { "refId": "A", "expr": "vault_barrier_get{quantile=~\"0.5|0.9|0.99\"}", "legendFormat": "barrier.get p{{quantile}}" },
+        { "refId": "B", "expr": "probe_duration_seconds{service=\"paas\",component=\"vault\"} * 1000", "legendFormat": "probe (ms)" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "ms", "custom": { "lineWidth": 2, "fillOpacity": 10 } } }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "[Saturation] Mémoire des pods Vault",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 12 },
+      "datasource": { "type": "prometheus", "uid": "${prometheus_datasource_uid}" },
+      "targets": [
+        { "refId": "A", "expr": "sum by (pod) (container_memory_working_set_bytes{namespace=\"vault\",container!=\"\"})", "legendFormat": "RAM {{pod}}" }
+      ],
+      "fieldConfig": { "defaults": { "unit": "bytes", "custom": { "lineWidth": 2, "fillOpacity": 15 } } }
+    }
+  ],
+  "schemaVersion": 39
+}

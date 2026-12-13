@@ -43,6 +43,21 @@ spec:
                 (count(kube_pod_status_ready{namespace="reloader",condition="true"} == 0) > 0) * 0 + 2
                 or vector(0),
                 "service", "iaas", "", ""), "component", "reloader", "", "")
+              or
+              label_replace(label_replace(
+                (count(kube_pod_status_ready{namespace="kyverno",condition="true"} == 0) > 0) * 0 + 2
+                or vector(0),
+                "service", "paas", "", ""), "component", "kyverno", "", "")
+              or
+              label_replace(label_replace(
+                (count(kube_pod_status_ready{namespace="cert-manager",condition="true"} == 0) > 0) * 0 + 2
+                or vector(0),
+                "service", "paas", "", ""), "component", "cert-manager", "", "")
+              or
+              label_replace(label_replace(
+                (count(kube_pod_status_ready{namespace="flux-system",pod=~"tofu-controller-.*",condition="true"} == 0) > 0) * 0 + 2
+                or vector(0),
+                "service", "paas", "", ""), "component", "tofu-controller", "", "")
             )
 
         # 2. ERRORS (Native domain errors for IaaS components)
@@ -73,6 +88,22 @@ spec:
                 (sum(rate(controller_runtime_reconcile_errors_total{namespace="flux-system"}[5m])) > 0.2) * 0 + 1
                 or vector(0),
                 "service", "iaas", "", ""), "component", "flux", "", "")
+              or
+              label_replace(label_replace(
+                (sum(rate(kyverno_policy_results_total{rule_result=~"fail|error"}[5m])) > 0.5) * 0 + 1
+                or vector(0),
+                "service", "paas", "", ""), "component", "kyverno", "", "")
+              or
+              label_replace(label_replace(
+                (sum(certmanager_certificate_ready_status{condition="False"}) > 0) * 0 + 2
+                or (count((certmanager_certificate_expiration_timestamp_seconds - time()) < 1209600) > 0) * 0 + 1
+                or vector(0),
+                "service", "paas", "", ""), "component", "cert-manager", "", "")
+              or
+              label_replace(label_replace(
+                (sum(rate(controller_runtime_reconcile_errors_total{namespace="flux-system",controller="terraform"}[5m])) > 0.2) * 0 + 1
+                or vector(0),
+                "service", "paas", "", ""), "component", "tofu-controller", "", "")
             )
 
         # 3. LATENCY (Blackbox latency > 500ms or SSL cert expiring in < 14d)
