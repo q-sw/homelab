@@ -220,3 +220,70 @@ spec:
             or on(service, component) ((component:status == 0) * 0 / 0)
           labels:
             color: green
+
+    # -------------------------------------------------------------------------
+    # Alerting rules driven by Golden Signals (single source of truth)
+    # -------------------------------------------------------------------------
+    - name: service_graph_alerts
+      rules:
+        - alert: ServiceComponentDown
+          expr: component:status == 2
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Composant {{ $labels.service }}/{{ $labels.component }} DOWN"
+            description: >-
+              Le composant {{ $labels.component }} (service {{ $labels.service }}) est en état critique (DOWN)
+              depuis plus de 2 minutes. Voir http://grafana.homelab.local/d/composants/composants?var-service={{ $labels.service }}
+
+        - alert: ServiceComponentDegraded
+          expr: component:status == 1
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Composant {{ $labels.service }}/{{ $labels.component }} dégradé (WARN)"
+            description: >-
+              Le composant {{ $labels.component }} (service {{ $labels.service }}) est en état dégradé (WARN)
+              depuis plus de 5 minutes. Voir http://grafana.homelab.local/d/composants/composants?var-service={{ $labels.service }}
+
+        - alert: ComponentAvailabilityCritical
+          expr: component:gs_availability == 2
+          for: 2m
+          labels:
+            severity: critical
+            golden_signal: availability
+          annotations:
+            summary: "[Disponibilité] {{ $labels.service }}/{{ $labels.component }} indisponible"
+            description: "La probe ou la readiness Kubernetes de {{ $labels.service }}/{{ $labels.component }} est en échec."
+
+        - alert: ComponentErrorsHigh
+          expr: component:gs_errors >= 1
+          for: 5m
+          labels:
+            severity: warning
+            golden_signal: errors
+          annotations:
+            summary: "[Erreurs] Taux d'erreurs élevé sur {{ $labels.service }}/{{ $labels.component }}"
+            description: "Des erreurs métier dépassent le seuil Golden Signal sur {{ $labels.service }}/{{ $labels.component }}."
+
+        - alert: ComponentLatencyHigh
+          expr: component:gs_latency >= 1
+          for: 5m
+          labels:
+            severity: warning
+            golden_signal: latency
+          annotations:
+            summary: "[Latence/SSL] Dégradation sur {{ $labels.service }}/{{ $labels.component }}"
+            description: "Latence > 500ms ou certificat SSL expirant sous 14j sur {{ $labels.service }}/{{ $labels.component }}."
+
+        - alert: ComponentSaturationHigh
+          expr: component:gs_saturation >= 1
+          for: 5m
+          labels:
+            severity: warning
+            golden_signal: saturation
+          annotations:
+            summary: "[Saturation] Ressources saturées sur {{ $labels.service }}/{{ $labels.component }}"
+            description: "Seuil de saturation (BPF / RAM / CPU) dépassé sur {{ $labels.service }}/{{ $labels.component }}."
