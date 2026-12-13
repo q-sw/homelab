@@ -1,12 +1,14 @@
 {
   "nodes": [
-    { "id": "cilium", "title": "Cilium", "subtitle": "CNI & Mesh", "mainStat": "cilium" },
-    { "id": "gateway-api", "title": "Gateway API", "subtitle": "Ingress", "mainStat": "gateway-api" },
-    { "id": "external-dns", "title": "External DNS", "subtitle": "DNS", "mainStat": "external-dns" },
+    { "id": "kubernetes", "title": "Kubernetes", "subtitle": "Control Plane & Nodes", "mainStat": "k8s", "dashboard_uid": "gs-kubernetes" },
+    { "id": "cilium", "title": "Cilium", "subtitle": "CNI & Mesh", "mainStat": "cilium", "dashboard_uid": "gs-cilium", "probe": { "target": "http://hubble-ui.kube-system.svc.cluster.local:80/", "module": "http_2xx" } },
+    { "id": "gateway-api", "title": "Gateway API", "subtitle": "Ingress", "mainStat": "gateway-api", "probe": { "target": "cilium-gateway-global-gateway.kube-system.svc.cluster.local:80", "module": "tcp_connect" } },
+    { "id": "external-dns", "title": "External DNS", "subtitle": "DNS", "mainStat": "external-dns", "probe": { "target": "http://external-dns.external-dns.svc.cluster.local:7979/healthz", "module": "http_2xx" } },
     { "id": "reloader", "title": "Reloader", "subtitle": "Config Reload", "mainStat": "reloader" },
-    { "id": "flux", "title": "FluxCD", "subtitle": "GitOps", "mainStat": "flux" }
+    { "id": "flux", "title": "FluxCD", "subtitle": "GitOps", "mainStat": "flux", "dashboard_uid": "gs-flux", "probe": { "target": "source-controller.flux-system.svc.cluster.local:80", "module": "tcp_connect" } }
   ],
   "edges": [
+    { "id": "i0", "source": "kubernetes", "target": "cilium" },
     { "id": "i1", "source": "cilium", "target": "gateway-api" },
     { "id": "i2", "source": "gateway-api", "target": "external-dns" },
     { "id": "i3", "source": "cilium", "target": "reloader" },

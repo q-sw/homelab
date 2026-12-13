@@ -8,17 +8,77 @@ metadata:
     release: prometheus
 spec:
   groups:
-    - name: service_graph_status
+    # -------------------------------------------------------------------------
+    # Golden Signals normalization per (service, component)
+    #   2 = red    (DOWN / critical)
+    #   1 = orange (WARN / degraded)
+    #   0 = green  (OK / healthy)
+    # -------------------------------------------------------------------------
+    - name: service_graph_golden_signals
       rules:
-        # Component numeric status:
-        #   2 = red    (probe failed)
-        #   1 = orange (probe succeeded, but latency > 500ms or SSL cert expires in < 14d)
-        #   0 = green  (healthy)
-        - record: component:status
+        # 1. AVAILABILITY (Blackbox probes + native K8s readiness for IaaS)
+        - record: component:gs_availability
           expr: |
             max by (service, component) (
               (probe_success == 0) * 0 + 2
               or
+              (probe_success == 1) * 0
+              or
+              label_replace(label_replace(
+                (count(kube_node_status_condition{condition="Ready",status="true"} == 0) > 0) * 0 + 2
+                or vector(0),
+                "service", "iaas", "", ""), "component", "kubernetes", "", "")
+              or
+              label_replace(label_replace(
+                (count(kube_pod_status_ready{namespace="kube-system",pod=~"cilium-.*",condition="true"} == 0) > 0) * 0 + 2
+                or vector(0),
+                "service", "iaas", "", ""), "component", "cilium", "", "")
+              or
+              label_replace(label_replace(
+                (count(kube_pod_status_ready{namespace="flux-system",pod=~"(source|kustomize|helm|notification)-controller-.*",condition="true"} == 0) > 0) * 0 + 2
+                or vector(0),
+                "service", "iaas", "", ""), "component", "flux", "", "")
+              or
+              label_replace(label_replace(
+                (count(kube_pod_status_ready{namespace="reloader",condition="true"} == 0) > 0) * 0 + 2
+                or vector(0),
+                "service", "iaas", "", ""), "component", "reloader", "", "")
+            )
+
+        # 2. ERRORS (Native domain errors for IaaS components)
+        - record: component:gs_errors
+          expr: |
+            max by (service, component) (
+              label_replace(label_replace(
+                (sum(kube_pod_container_status_waiting_reason{reason="CrashLoopBackOff"} == 1) > 0) * 0 + 1
+                or vector(0),
+                "service", "iaas", "", ""), "component", "kubernetes", "", "")
+              or
+              label_replace(label_replace(
+                (sum(rate(cilium_drop_count_total{reason=~"Policy denied.*"}[5m])) > 10) * 0 + 1
+                or vector(0),
+                "service", "iaas", "", ""), "component", "cilium", "", "")
+              or
+              label_replace(label_replace(
+                (sum(rate(envoy_http_downstream_rq_xx{envoy_response_code_class="5"}[5m])) > 1) * 0 + 1
+                or vector(0),
+                "service", "iaas", "", ""), "component", "gateway-api", "", "")
+              or
+              label_replace(label_replace(
+                ((sum(rate(external_dns_registry_errors_total[5m])) + sum(rate(external_dns_source_errors_total[5m]))) > 0) * 0 + 1
+                or vector(0),
+                "service", "iaas", "", ""), "component", "external-dns", "", "")
+              or
+              label_replace(label_replace(
+                (sum(rate(controller_runtime_reconcile_errors_total{namespace="flux-system"}[5m])) > 0.2) * 0 + 1
+                or vector(0),
+                "service", "iaas", "", ""), "component", "flux", "", "")
+            )
+
+        # 3. LATENCY (Blackbox latency > 500ms or SSL cert expiring in < 14d)
+        - record: component:gs_latency
+          expr: |
+            max by (service, component) (
               (
                 (probe_success == 1)
                 and (
@@ -28,6 +88,36 @@ spec:
               ) * 0 + 1
               or
               (probe_success == 1) * 0
+            )
+
+        # 4. SATURATION (Cilium BPF map pressure + Kubernetes node memory)
+        - record: component:gs_saturation
+          expr: |
+            max by (service, component) (
+              label_replace(label_replace(
+                (max(cilium_bpf_map_pressure) > 0.9) * 0 + 2
+                or (max(cilium_bpf_map_pressure) > 0.75) * 0 + 1
+                or vector(0),
+                "service", "iaas", "", ""), "component", "cilium", "", "")
+              or
+              label_replace(label_replace(
+                (max(1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) > 0.9) * 0 + 1
+                or vector(0),
+                "service", "iaas", "", ""), "component", "kubernetes", "", "")
+            )
+
+    # -------------------------------------------------------------------------
+    # Roll-up & Node Graph series
+    # -------------------------------------------------------------------------
+    - name: service_graph_status
+      rules:
+        - record: component:status
+          expr: |
+            max by (service, component) (
+              component:gs_availability
+              or component:gs_errors
+              or component:gs_latency
+              or component:gs_saturation
             )
 
         - record: component:latency_ms
@@ -57,18 +147,25 @@ spec:
             secondaryStat: OK
 
         # Ready-to-join series for Grafana Node Graph (Composants dashboard)
-        # Value holds latency in ms; label "color" drives the node ring color.
+        # Value holds latency in ms (or NaN for components without Blackbox probe);
+        # label "color" drives the node ring color.
         - record: component:node_status
-          expr: (component:status == 2) * 0 + on(service, component) group_left() component:latency_ms
+          expr: |
+            ((component:status == 2) * 0 + on(service, component) group_left() component:latency_ms)
+            or on(service, component) ((component:status == 2) * 0 / 0)
           labels:
             color: red
 
         - record: component:node_status
-          expr: (component:status == 1) * 0 + on(service, component) group_left() component:latency_ms
+          expr: |
+            ((component:status == 1) * 0 + on(service, component) group_left() component:latency_ms)
+            or on(service, component) ((component:status == 1) * 0 / 0)
           labels:
             color: orange
 
         - record: component:node_status
-          expr: (component:status == 0) * 0 + on(service, component) group_left() component:latency_ms
+          expr: |
+            ((component:status == 0) * 0 + on(service, component) group_left() component:latency_ms)
+            or on(service, component) ((component:status == 0) * 0 / 0)
           labels:
             color: green
