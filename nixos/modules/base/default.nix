@@ -64,6 +64,12 @@
       default = "intel";
       description = "Fournisseur CPU pour les mises à jour de microcode matériel.";
     };
+
+    headlessLaptop = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Empêche la mise en veille à la fermeture du capot et désactive suspend/hibernate (pour un ancien laptop utilisé en serveur).";
+    };
   };
 
   imports = [ ./config.nix ];

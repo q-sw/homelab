@@ -46,6 +46,22 @@ in
 
     services.fwupd.enable = lib.mkDefault true;
 
+    # Mode serveur sur ancien laptop : capot fermé ignoré, veille/hibernation désactivées, extinction console
+    services.logind.settings.Login = lib.mkIf cfg.headlessLaptop {
+      HandleLidSwitch = lib.mkDefault "ignore";
+      HandleLidSwitchExternalPower = lib.mkDefault "ignore";
+      HandleLidSwitchDocked = lib.mkDefault "ignore";
+    };
+
+    systemd.targets = lib.mkIf cfg.headlessLaptop {
+      sleep.enable = lib.mkDefault false;
+      suspend.enable = lib.mkDefault false;
+      hibernate.enable = lib.mkDefault false;
+      hybrid-sleep.enable = lib.mkDefault false;
+    };
+
+    boot.kernelParams = lib.mkIf cfg.headlessLaptop [ "consoleblank=60" ];
+
     # Compte administrateur déclaratif (accès par clé SSH uniquement)
     users.users.${cfg.adminUser} = {
       isNormalUser = true;

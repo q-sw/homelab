@@ -5,30 +5,32 @@
 
   # ============================================================================
   # Configuration du serveur physique homelab-node-01
-  # Ajuster ces paramètres selon votre matériel et votre LAN avant `make server-install`.
+  # Matériel relevé : Dell (Intel Core i7-7700HQ 8c, 15 GiB RAM, UEFI,
+  # SATA 465.8 GiB ST500LM021-1KJ152, Ethernet Intel I219-LM enp0s31f6).
   # ============================================================================
   homelab.server = {
     base = {
       enable = true;
       hostName = "homelab-node-01";
       adminUser = "qsw";
-      # TODO: remplacer par votre clé SSH publique réelle (`cat ~/.ssh/id_ed25519.pub`)
       sshAuthorizedKeys = [
-        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPlaceholderReplaceWithYourRealSSHPublicKey qsw@thinkpad"
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFpInWJdjCBBvPe9YFmbui/x7Xmuiu1yNOgSg5p8yume"
       ];
-      networkInterface = "en*";
+      networkInterface = "enp0s31f6";
       ipv4Address = "192.168.1.50/24";
       ipv4Gateway = "192.168.1.1";
       dnsServers = [
         "1.1.1.1"
         "9.9.9.9"
       ];
-      cpuVendor = "intel"; # "intel" | "amd" | "none"
+      cpuVendor = "intel";
+      headlessLaptop = true;
     };
 
     disko = {
       enable = true;
-      device = "/dev/nvme0n1"; # ou /dev/sda selon votre disque physique
+      # Identifiant persistant by-id pour /dev/sda (465.8 GiB) — évite toute confusion avec /dev/sdb (clé USB)
+      device = "/dev/disk/by-id/ata-ST500LM021-1KJ152_W62KJQRW";
       espSize = "1G";
       rootSize = "40G";
       nixSize = "60G";

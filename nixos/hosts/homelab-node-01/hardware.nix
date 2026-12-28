@@ -5,17 +5,17 @@
     (modulesPath + "/installer/scan/not-detected.nix")
   ];
 
-  # Pilotes initrd génériques couvrant NVMe, SATA/AHCI, USB et tests VM VirtIO/QEMU
+  # Pilotes initrd adaptés au Dell Intel Q170/CM236 (SATA AHCI, USB, Ethernet Intel I219-LM)
   boot.initrd.availableKernelModules = [
-    "nvme"
-    "xhci_pci"
     "ahci"
+    "xhci_pci"
+    "ehci_pci"
     "usbhid"
     "sd_mod"
-    "virtio_pci"
-    "virtio_scsi"
-    "virtio_blk"
+    "nvme"
   ];
+
+  boot.kernelModules = [ "kvm-intel" ];
 
   nixpkgs.hostPlatform = "x86_64-linux";
 }
