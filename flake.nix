@@ -16,7 +16,7 @@
     };
 
     colmena = {
-      url = "github:zhaofengli/colmena/v0.4.0";
+      url = "github:zhaofengli/colmena";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -92,7 +92,7 @@
               deadnix
               sops
               age
-              pkgs.colmena
+              colmena.packages.${system}.colmena
               nixos-anywhere.packages.${system}.default
               # Documentation
               python3Packages.mkdocs
@@ -122,7 +122,7 @@
               deadnix
               sops
               age
-              pkgs.colmena
+              colmena.packages.${system}.colmena
               nixos-anywhere.packages.${system}.default
             ];
           };
