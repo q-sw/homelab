@@ -1,0 +1,207 @@
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: gitea
+  namespace: flux-system
+spec:
+  interval: 10m
+  dependsOn:
+    - name: external-dns
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./flux/paas/base/gitea
+  prune: true
+  wait: true
+  timeout: 5m
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: radar
+  namespace: flux-system
+spec:
+  interval: 10m
+  dependsOn:
+    - name: external-dns
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./flux/paas/base/radar
+  prune: true
+  wait: true
+  timeout: 5m
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: cert-manager
+  namespace: flux-system
+spec:
+  interval: 10m
+  dependsOn:
+    - name: cilium
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./flux/paas/base/cert-manager
+  prune: true
+  wait: true
+  timeout: 5m
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: observability
+  namespace: flux-system
+spec:
+  interval: 10m
+  dependsOn:
+    - name: cilium
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./flux/paas/base/observability
+  prune: true
+  wait: true
+  timeout: 5m
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: vault
+  namespace: flux-system
+spec:
+  interval: 10m
+  dependsOn:
+    - name: cilium
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./flux/paas/base/vault
+  prune: true
+  wait: true
+  timeout: 5m
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: homer
+  namespace: flux-system
+spec:
+  interval: 10m
+  dependsOn:
+    - name: external-dns
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./flux/paas/base/homer
+  prune: true
+  wait: true
+  timeout: 5m
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: kyverno
+  namespace: flux-system
+spec:
+  interval: 10m
+  dependsOn:
+    - name: cilium
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./flux/paas/base/kyverno
+  prune: true
+  wait: true
+  timeout: 5m
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: woodpecker
+  namespace: flux-system
+spec:
+  interval: 10m
+  dependsOn:
+    - name: gitea
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./flux/paas/base/woodpecker
+  prune: true
+  wait: true
+  timeout: 5m
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: docs
+  namespace: flux-system
+spec:
+  interval: 10m
+  dependsOn:
+    - name: external-dns
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./flux/paas/base/docs
+  prune: true
+  wait: true
+  timeout: 5m
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: tofu-controller
+  namespace: flux-system
+spec:
+  interval: 10m
+  dependsOn:
+    - name: cilium
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./flux/paas/base/tofu-controller
+  prune: true
+  wait: true
+  timeout: 5m
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: vault-config
+  namespace: flux-system
+spec:
+  interval: 10m
+  dependsOn:
+    - name: vault
+    - name: tofu-controller
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./flux/paas/base/vault-config
+  prune: true
+  wait: true
+  timeout: 5m
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: graph-services
+  namespace: flux-system
+spec:
+  interval: 10m
+  dependsOn:
+    - name: observability
+    - name: kyverno
+    - name: tofu-controller
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./flux/paas/base/graph-services
+  prune: true
+  wait: true
+  timeout: 5m
