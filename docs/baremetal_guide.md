@@ -99,6 +99,10 @@ make baremetal-cilium-init
 make baremetal-flux-bootstrap
 ```
 
+- Une fois Gitea et Woodpecker CI démarrés, créer l'application OAuth2 dans Gitea et mettre à jour
+  `flux/paas/base/woodpecker/00_woodpecker-server-init-values.yaml` (voir le
+  [Guide Woodpecker CI](woodpecker_ci_guide.md)).
+
 ---
 
 ## 5. Mises à jour système Day-2 (`Colmena`)

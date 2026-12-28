@@ -91,11 +91,56 @@ steps:
 
 ---
 
-## 🔑 4. Authentification & Secrets Gitea Packages
+## 🔑 4. Authentification Gitea (OAuth2 & Gitea Packages)
+
+### 4.1 Autoriser Woodpecker à se connecter à Gitea (OAuth2)
+
+Lors d'un premier déploiement (ou après recréation de l'instance Gitea), les identifiants OAuth2 de Woodpecker
+doivent être régénérés dans Gitea puis appliqués via FluxCD :
+
+1. **Créer l'application OAuth2 dans Gitea :**
+   * Connectez-vous sur [http://git.homelab.local](http://git.homelab.local) (`gitea_admin` / `gitea_admin`).
+   * Allez dans **Paramètres** $\rightarrow$ **Applications** $\rightarrow$ **Gérer les applications OAuth2**.
+   * Créez une nouvelle application avec les paramètres suivants :
+     * **Nom de l'application :** `Woodpecker CI`
+     * **URI de redirection :** `http://woodpecker.homelab.local/authorize`
+     * **Client confidentiel :** coché
+   * Copiez le **Client ID** et le **Client Secret** générés par Gitea (le secret n'est affiché qu'une seule fois).
+2. **Mettre à jour la configuration Helm de Woodpecker Server :**
+   * Éditez `flux/paas/base/woodpecker/00_woodpecker-server-init-values.yaml` avec les nouveaux identifiants
+     (le commentaire `#gitleaks:allow` autorise ce secret de lab local au hook `pre-commit` `gitleaks`) :
+
+   ```yaml
+   server:
+     env:
+       WOODPECKER_GITEA: "true"
+       WOODPECKER_GITEA_URL: "http://git.homelab.local"
+       WOODPECKER_GITEA_CLIENT: "<CLIENT_ID_GITEA>"
+       WOODPECKER_GITEA_SECRET: "<CLIENT_SECRET_GITEA>" #gitleaks:allow
+   ```
+
+3. **Commiter, pousser et réconcilier FluxCD :**
+
+   ```bash
+   git add flux/paas/base/woodpecker/00_woodpecker-server-init-values.yaml
+   git commit -m "chore(woodpecker): update Gitea OAuth credentials"
+   ./scripts/sync-repo.sh
+
+   flux reconcile source git flux-system
+   flux reconcile kustomization woodpecker
+   flux reconcile helmrelease woodpecker-server --force
+   kubectl rollout status statefulset/woodpecker-server -n woodpecker
+   ```
+
+4. **Valider la connexion :**
+   * Ouvrez [http://woodpecker.homelab.local](http://woodpecker.homelab.local) et cliquez sur **Login**.
+   * Autorisez l'application OAuth2 sur Gitea puis activez le dépôt `gitea_admin/home-lab` dans Woodpecker.
+
+### 4.2 Secrets pour le registre d'images (Gitea Packages)
 
 Pour permettre à Woodpecker de pousser des images conteneurs vers le registre d'images **Gitea Packages** :
 
-1. **Créer un Jetón d'Accès Personnel (PAT) dans Gitea :**
+1. **Créer un Jeton d'Accès Personnel (PAT) dans Gitea :**
    * Connectez-vous sur [http://git.homelab.local](http://git.homelab.local).
    * Allez dans **Paramètres** $\rightarrow$ **Applications** $\rightarrow$ **Générer un jeton**.
    * Cochez les portées **`package:write`** et **`repository:write`**.
@@ -136,3 +181,10 @@ server:
 
 * **Cause :** Tentative de suppression des répertoires virtuels du noyau Linux lors du snapshot multi-stage.
 * **Solution :** Activez `snapshot_mode: redo` et déclarez `ignore_paths: [/product_uuid, /sys, /proc, /dev]`.
+
+### 4. Échec d'authentification OAuth2 (`invalid_client` ou erreur 500 sur Woodpecker)
+
+* **Cause :** L'instance Gitea a été recréée et ne connaît pas le `WOODPECKER_GITEA_CLIENT` /
+  `WOODPECKER_GITEA_SECRET` déclaré dans `00_woodpecker-server-init-values.yaml`.
+* **Solution :** Recréez l'application OAuth2 dans Gitea (section **4.1**), mettez à jour le fichier de valeurs,
+  puis forcez la réconciliation de la `HelmRelease` `woodpecker-server`.
