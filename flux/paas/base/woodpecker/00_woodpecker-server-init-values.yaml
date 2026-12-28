@@ -6,8 +6,8 @@ server:
     WOODPECKER_ADMIN: "gitea_admin"
     WOODPECKER_GITEA: "true"
     WOODPECKER_GITEA_URL: "http://git.homelab.local"
-    WOODPECKER_GITEA_CLIENT: "bab94869-a610-4259-87b4-39e600121b40"
-    WOODPECKER_GITEA_SECRET: "gto_2ks5l6meffh66krmgfndrkoeynhk2d3moeemvne4zwy23pknztia" #gitleaks:allow
+    WOODPECKER_GITEA_CLIENT: "de0397df-744e-4468-a676-106c58897faf"
+    WOODPECKER_GITEA_SECRET: "gto_i4kalvfdkmgeznd4uyzyozabryovbuogiks7vamkwl44erngw2la" #gitleaks:allow
     WOODPECKER_PLUGINS_PRIVILEGED: "woodpeckerci/plugin-docker-buildx:insecure,woodpeckerci/plugin-docker-buildx,plugins/docker"
   createAgentSecret: true
   prometheus:
