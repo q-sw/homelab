@@ -21,7 +21,8 @@ en Day-2 par **`Colmena`**.
   - `/var/lib/rancher` (`100%FREE`, `ext4`, `noatime,nodev` — état k3s et PVCs `local-path`)
 - **Kubernetes** : `k3s` nu (`--flannel-backend=none`, `--disable-kube-proxy`, `--disable=traefik`,
   `--disable=servicelb`) afin que **Cilium** gère intégralement le CNI, le remplacement `kube-proxy`,
-  les annonces L2 LAN et **Gateway API**.
+  les annonces L2 LAN et **Gateway API** (voir [ADR-0001](adr/0001-k3s-baremetal-nixos.md) pour la
+  justification du choix `k3s` vs Kubernetes upstream).
 - **Topologie réseau par défaut (à adapter à votre LAN)** :
   - Serveur physique : `192.168.1.50/24` (passerelle `192.168.1.1`)
   - Pool LoadBalancer Cilium L2 : `192.168.1.200` – `192.168.1.220` *(hors plage DHCP de la box)*

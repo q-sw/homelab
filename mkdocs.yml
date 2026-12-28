@@ -59,7 +59,10 @@ nav:
       - Design: homelab_design.md
       - Arbre des Dépendances: architecture_dependencies.md
       - Réseau & ClusterMesh: cilium_clustermesh_guide.md
+      - Décisions d'Architecture (ADR):
+          - "ADR-0001 : k3s bare-metal sur NixOS": adr/0001-k3s-baremetal-nixos.md
   - Playbooks:
+      - Déploiement Bare-Metal (NixOS): baremetal_guide.md
       - Integration Continue (Woodpecker): woodpecker_ci_guide.md
       - Sécurité & Vault Injector: vault_injector_guide.md
       - Guide FluxCD: fluxcd_guide.md
