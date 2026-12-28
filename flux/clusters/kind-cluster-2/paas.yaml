@@ -48,6 +48,23 @@ spec:
   path: ./flux/paas/base/observability
   prune: true
   wait: true
+  timeout: 15m
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: observability-monitors
+  namespace: flux-system
+spec:
+  interval: 10m
+  dependsOn:
+    - name: observability
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./flux/paas/base/observability-monitors
+  prune: true
+  wait: true
   timeout: 5m
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
@@ -92,14 +109,14 @@ metadata:
 spec:
   interval: 10m
   dependsOn:
-    - name: cilium
+    - name: observability
   sourceRef:
     kind: GitRepository
     name: flux-system
   path: ./flux/paas/base/kyverno
   prune: true
   wait: true
-  timeout: 5m
+  timeout: 10m
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
@@ -161,6 +178,7 @@ spec:
   interval: 10m
   dependsOn:
     - name: vault
+    - name: kyverno
     - name: tofu-controller
   sourceRef:
     kind: GitRepository
