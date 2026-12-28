@@ -16,7 +16,7 @@
     };
 
     colmena = {
-      url = "github:zhaofengli/colmena";
+      url = "github:zhaofengli/colmena/v0.4.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
