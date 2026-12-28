@@ -69,6 +69,8 @@ in
       openssh.authorizedKeys.keys = cfg.sshAuthorizedKeys;
     };
 
+    security.sudo.wheelNeedsPassword = lib.mkIf cfg.passwordlessSudo (lib.mkDefault false);
+
     # Durcissement SSH & SOPS via github:q-sw/system-hardening
     hardening = {
       ssh = {

@@ -26,7 +26,7 @@ server-apply: ## Applique la configuration Day-2 via Colmena (Usage: make server
 
 server-kubeconfig: ## Récupère le kubeconfig k3s du serveur physique vers $(BAREMETAL_KUBECONFIG)
 	@mkdir -p $(dir $(BAREMETAL_KUBECONFIG))
-	ssh $(SERVER_USER)@$(SERVER_IP) "sudo cat /etc/rancher/k3s/k3s.yaml" \
+	ssh $(SERVER_USER)@$(SERVER_IP) "cat /etc/rancher/k3s/k3s.yaml" \
 		| sed -e "s/127\.0\.0\.1/$(SERVER_IP)/g" -e "s/default/$(BAREMETAL_CONTEXT)/g" \
 		> $(BAREMETAL_KUBECONFIG)
 	chmod 600 $(BAREMETAL_KUBECONFIG)

@@ -70,6 +70,12 @@
       default = false;
       description = "Empêche la mise en veille à la fermeture du capot et désactive suspend/hibernate (pour un ancien laptop utilisé en serveur).";
     };
+
+    passwordlessSudo = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Autorise sudo sans mot de passe pour le groupe wheel (requis par Colmena en mode clé SSH uniquement sans mot de passe local).";
+    };
   };
 
   imports = [ ./config.nix ];
