@@ -79,7 +79,7 @@ spec:
   sourceRef:
     kind: GitRepository
     name: flux-system
-  path: ./flux/paas/base/vault
+  path: ./flux/paas/overlays/baremetal/vault
   prune: true
   wait: true
   timeout: 5m

@@ -1,0 +1,8 @@
+---
+# Surcharges bare-metal mono-nœud k3s :
+# - StorageClass par défaut k3s (local-path au lieu de standard sur Kind)
+# - Désactivation de la podAntiAffinity stricte pour permettre le cluster Raft 3 nœuds sur 1 hôte physique
+server:
+  affinity: ""
+  dataStorage:
+    storageClass: "local-path"
