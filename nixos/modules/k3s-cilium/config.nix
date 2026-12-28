@@ -48,6 +48,9 @@ in
 
     # Pare-feu hôte : ports K8s API, Kubelet, Cilium/Hubble, Gateway HTTP/HTTPS et CoreDNS
     networking.firewall = {
+      # Obligatoire avec Cilium eBPF : le rpfilter strict NixOS (table mangle) droppe
+      # les paquets retour arrivant sur les interfaces veth lxc* (routés via cilium_host).
+      checkReversePath = lib.mkDefault false;
       allowedTCPPorts = [
         53 # CoreDNS LoadBalancer
         80 # Cilium Gateway HTTP

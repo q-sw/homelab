@@ -8,6 +8,10 @@ ipam:
     clusterPoolIPv4PodCIDRList:
       - 10.10.0.0/16
 
+# Mono-nœud bare-metal : 1 seule réplique d'operator (2 par défaut avec anti-affinité)
+operator:
+  replicas: 1
+
 # IP LAN statique du serveur physique (doit correspondre à homelab.server.k3s.nodeIP)
 k8sServiceHost: 192.168.1.50
 k8sServicePort: 6443
