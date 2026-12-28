@@ -1,0 +1,23 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../../base/observability
+
+# k3s embarque déjà metrics-server dans kube-system (owner de v1beta1.metrics.k8s.io) :
+# on supprime la HelmRelease metrics-server pour éviter une collision d'APIService.
+patches:
+  - target:
+      group: helm.toolkit.fluxcd.io
+      version: v2
+      kind: HelmRelease
+      name: metrics-server
+      namespace: flux-system
+    patch: |-
+      $patch: delete
+      apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      metadata:
+        name: metrics-server
+        namespace: flux-system

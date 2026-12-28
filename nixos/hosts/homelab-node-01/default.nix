@@ -45,6 +45,9 @@
       nodeIP = "192.168.1.50";
       clusterCidr = "10.10.0.0/16";
       serviceCidr = "10.11.0.0/16";
+      insecureRegistries = {
+        "git.homelab.local" = "192.168.1.200";
+      };
     };
   };
 

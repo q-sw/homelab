@@ -42,6 +42,15 @@
       default = [ ];
       description = "Noms DNS ou IPs supplémentaires ajoutés au certificat de l'API Kubernetes.";
     };
+
+    insecureRegistries = lib.mkOption {
+      type = lib.types.attrsOf lib.types.str;
+      default = { };
+      example = {
+        "git.homelab.local" = "192.168.1.200";
+      };
+      description = "Registres OCI HTTP internes (hôte -> IP LAN) ajoutés à /etc/hosts et /etc/rancher/k3s/registries.yaml.";
+    };
   };
 
   imports = [ ./config.nix ];

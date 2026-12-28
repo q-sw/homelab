@@ -13,6 +13,16 @@ let
     "${config.networking.hostName}.homelab.local"
   ]
   ++ cfg.extraTlsSans;
+  yamlFormat = pkgs.formats.yaml { };
+  registriesYaml = yamlFormat.generate "k3s-registries.yaml" {
+    mirrors = lib.mapAttrs (host: _ip: {
+      endpoint = [ "http://${host}" ];
+    }) cfg.insecureRegistries;
+  };
+  registryHosts = lib.foldlAttrs (
+    acc: host: ip:
+    acc // { ${ip} = (acc.${ip} or [ ]) ++ [ host ]; }
+  ) { } cfg.insecureRegistries;
 in
 {
   config = lib.mkIf cfg.enable {
@@ -76,6 +86,17 @@ in
         "lxc+"
       ];
     };
+
+    # Registres OCI HTTP internes (ex: Gitea local via Cilium Gateway)
+    networking.hosts = lib.mkIf (cfg.insecureRegistries != { }) registryHosts;
+
+    environment.etc."rancher/k3s/registries.yaml" = lib.mkIf (cfg.insecureRegistries != { }) {
+      source = registriesYaml;
+    };
+
+    systemd.services.k3s.restartTriggers = lib.optionals (cfg.insecureRegistries != { }) [
+      registriesYaml
+    ];
 
     # Outils K8s utiles en diagnostic local sur le serveur
     environment.systemPackages = with pkgs; [
