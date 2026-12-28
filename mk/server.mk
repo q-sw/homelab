@@ -22,7 +22,7 @@ server-install: ## Installe NixOS + Disko sur un serveur vierge via nixos-anywhe
 	nixos-anywhere --flake .#$(SERVER_NODE) $(SERVER_INSTALL_TARGET)
 
 server-apply: ## Applique la configuration Day-2 via Colmena (Usage: make server-apply SERVER_NODE=homelab-node-01)
-	colmena apply --impure --on $(SERVER_NODE)
+	colmena apply --on $(SERVER_NODE)
 
 server-kubeconfig: ## Récupère le kubeconfig k3s du serveur physique vers $(BAREMETAL_KUBECONFIG)
 	@mkdir -p $(dir $(BAREMETAL_KUBECONFIG))
