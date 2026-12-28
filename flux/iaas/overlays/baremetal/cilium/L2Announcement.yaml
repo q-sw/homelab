@@ -1,0 +1,12 @@
+---
+apiVersion: "cilium.io/v2alpha1"
+kind: CiliumL2AnnouncementPolicy
+metadata:
+  name: "l2-lb"
+  namespace: kube-system
+spec:
+  # Pas d'exclusion control-plane : le nœud k3s bare-metal cumule control-plane et workloads
+  interfaces:
+    - ^en.*
+    - ^eth.*
+  loadBalancerIPs: true

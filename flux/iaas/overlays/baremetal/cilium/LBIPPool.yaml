@@ -1,0 +1,12 @@
+---
+apiVersion: "cilium.io/v2"
+kind: CiliumLoadBalancerIPPool
+metadata:
+  name: lb-ip-pool
+  namespace: kube-system
+spec:
+  allowFirstLastIPs: "No"
+  blocks:
+    # Tranche dédiée sur le LAN (hors plage DHCP de la box)
+    - start: "192.168.1.200"
+      stop: "192.168.1.220"

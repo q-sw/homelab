@@ -1,0 +1,5 @@
+---
+# Surcharge IP LoadBalancer CoreDNS sur le LAN bare-metal (dans la tranche 192.168.1.200-220)
+service:
+  annotations:
+    io.cilium/lb-ipam-ips: 192.168.1.202

@@ -1,0 +1,14 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: coredns
+  namespace: flux-system
+spec:
+  valuesFrom:
+    - kind: ConfigMap
+      name: coredns-values
+      valuesKey: 00_coredns-init-values.yaml
+    - kind: ConfigMap
+      name: coredns-values-baremetal
+      valuesKey: coredns-values-baremetal.yaml
